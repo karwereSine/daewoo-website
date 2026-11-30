@@ -255,7 +255,7 @@ function safeRemoveProductCard(html, productId) {
 
 // 添加或更新产品 (严格遵循 SOP: Step 2, 3, 4, 6)
 function addProduct(payload) {
-  const { model, categoryKey, coverUrl, gallery, zh, ko, en } = payload;
+  const { model, categoryKey, coverUrl, thumbnails, videoUrl, gallery, zh, ko, en } = payload;
   if (!model || !categoryKey || !coverUrl || !zh?.title) {
     throw new Error('产品型号、分类、封面图和中文标题为必填项');
   }
@@ -267,6 +267,15 @@ function addProduct(payload) {
   const productsRaw = fs.readFileSync(PRODUCTS_JSON_PATH, 'utf-8');
   const productsData = JSON.parse(productsRaw);
   const existingList = productsData.products || [];
+
+  // 清洗顶部缩略图列表 (支持多张缩略图；留空则用封面主图兜底)
+  const rawThumbnails = Array.isArray(thumbnails)
+    ? thumbnails.map(u => String(u || '').trim()).filter(Boolean)
+    : [];
+  const finalThumbnails = rawThumbnails.length > 0 ? rawThumbnails : [coverUrl];
+
+  // 清洗视频链接 (可选，支持 mp4/webm/mov 等)
+  const cleanVideoUrl = typeof videoUrl === 'string' ? videoUrl.trim() : '';
 
   // 清洗 gallery 列表 (优先使用切片长图，若无切片才用封面图兜底)
   const rawGallery = Array.isArray(gallery) ? gallery.filter(Boolean) : [];
@@ -299,15 +308,17 @@ function addProduct(payload) {
       note: "数据来源：大宇家电官方网站，若有更新请以官方公告为准。"
     },
     media: {
-      thumbnails: [
-        { src: coverUrl, alt: `${zh.title} 主视图` }
-      ],
+      thumbnails: finalThumbnails.map((imgUrl, i) => ({
+        src: imgUrl,
+        alt: i === 0 ? `${zh.title} 主视图` : `${zh.title} 缩略图 ${i + 1}`
+      })),
       gallery: allGallery.map((imgUrl, i) => ({
         href: imgUrl,
         src: imgUrl,
         alt: `${zh.title} 功能介绍图 ${i + 1}`
       }))
     },
+    ...(cleanVideoUrl ? { video: { url: cleanVideoUrl, title: zh.title } } : {}),
     service: {
       title: "需要更多帮助？",
       description: "联系我们的顾问团队，获取选型建议、使用指导与售后支持安排。",

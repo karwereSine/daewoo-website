@@ -582,8 +582,8 @@
               <input type="text" id="upload-target-dir" placeholder="例如: product-web/Humidifier_X25" data-i18n-placeholder="upload.dirPlaceholder" value="product-web/">
             </div>
             <div>
-              <label style="font-size: 0.8rem; margin-bottom: 4px; display: block;"><span data-i18n="upload.fileLabel">选择本地图片 (全选 00_cover.png ~ 20.png)</span> <span class="req">*</span></label>
-              <input type="file" id="batch-file-input" multiple accept="image/*" style="padding: 6px 10px; font-size: 0.85rem;" onchange="handleFileSelection(event)">
+              <label style="font-size: 0.8rem; margin-bottom: 4px; display: block;"><span data-i18n="upload.fileLabel">选择本地图片/视频 (支持多选图片与 .mp4 视频)</span> <span class="req">*</span></label>
+              <input type="file" id="batch-file-input" multiple accept="image/*,video/mp4,video/webm,video/quicktime" style="padding: 6px 10px; font-size: 0.85rem;" onchange="handleFileSelection(event)">
             </div>
           </div>
 
@@ -619,6 +619,24 @@
             <span class="help-text" data-i18n="media.coverHelp">必须为阿里云 OSS 上的高清白底或透明背景图片</span>
             <div id="cover-preview-box" style="margin-top: 8px; display: none;">
               <img id="cover-preview-img" style="width: 80px; height: 80px; object-fit: contain; border: 1px solid #cbd5e1; border-radius: 8px; padding: 4px; background: #fff;">
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label data-i18n="media.thumbnailsLabel">顶部产品缩略图 URLs (可选，支持多张轮播图)</label>
+            <textarea id="p-thumbnails" rows="3" placeholder="每行一个缩略图链接（留空则默认仅展示封面主图），例如:
+https://oss.tgripon.com/video/product/S31/S31_1.jpg
+https://oss.tgripon.com/video/product/S31/S31_2.jpg" data-i18n-placeholder="media.thumbnailsPlaceholder" oninput="previewThumbnailImages()"></textarea>
+            <span class="help-text" data-i18n="media.thumbnailsHelp">对应详情页主图下方的多张可切换缩略图；文件名含 thumb 上传后可自动归类至此</span>
+            <div class="preview-strip" id="thumbnails-preview-strip" style="min-height: 0;"></div>
+          </div>
+
+          <div class="form-group full">
+            <label data-i18n="media.videoLabel">产品介绍视频 URL (可选，支持 .mp4)</label>
+            <input type="url" id="p-video" placeholder="https://oss.tgripon.com/video/xxx.mp4" data-i18n-placeholder="media.videoPlaceholder" oninput="previewVideo()">
+            <span class="help-text" data-i18n="media.videoHelp">填入后详情页主图右下角将自动显示播放按钮，点击即可弹窗播放视频</span>
+            <div id="video-preview-box" style="margin-top: 8px; display: none;">
+              <video id="video-preview-player" controls muted playsinline style="max-width: 280px; max-height: 160px; border: 1px solid #cbd5e1; border-radius: 8px; background: #000;"></video>
             </div>
           </div>
 
@@ -1235,27 +1253,49 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
       }
     }
 
-    // 一键回填到表单 (自动识别封面与长图)
+    // 一键回填到表单 (自动识别封面、缩略图、视频与切片长图)
     function applyUploadUrlsToForm() {
       if (!lastUploadedUrls || lastUploadedUrls.length === 0) {
         showToast(t("toast.noUrls"), "error");
         return;
       }
 
-      // 智能匹配封面图：优先寻找文件名包含 cover 或 00 的项，若无则取第一项
-      let coverIndex = lastUploadedUrls.findIndex(u => /00|cover/i.test(u));
-      if (coverIndex === -1) coverIndex = 0;
+      const videoRegex = /\.(mp4|webm|mov)(?:\?.*)?$/i;
+      const videoUrls = lastUploadedUrls.filter(u => videoRegex.test(u));
+      const imageUrls = lastUploadedUrls.filter(u => !videoRegex.test(u));
 
-      const coverUrl = lastUploadedUrls[coverIndex];
-      const galleryUrls = lastUploadedUrls.filter((_, idx) => idx !== coverIndex);
+      if (videoUrls.length > 0) {
+        document.getElementById("p-video").value = videoUrls[0];
+        previewVideo();
+      }
 
-      document.getElementById("p-cover").value = coverUrl;
-      previewCoverImage();
+      let galleryCount = 0;
+      if (imageUrls.length > 0) {
+        // 智能匹配封面图：优先寻找文件名包含 cover 或 00 的项，若无则取第一项
+        let coverIndex = imageUrls.findIndex(u => /00|cover/i.test(u));
+        if (coverIndex === -1) coverIndex = 0;
 
-      document.getElementById("p-gallery").value = galleryUrls.join("\n");
-      previewGalleryImages();
+        const coverUrl = imageUrls[coverIndex];
+        const remainingImages = imageUrls.filter((_, idx) => idx !== coverIndex);
 
-      showToast(t("toast.appliedUrls", { count: galleryUrls.length }), "success");
+        // 文件名含 thumb 的图片自动归类为顶部缩略图（并把封面图置于首位），其余为详情切片长图
+        const thumbImages = remainingImages.filter(u => /thumb/i.test(u.split("/").pop() || ""));
+        const galleryUrls = remainingImages.filter(u => !/thumb/i.test(u.split("/").pop() || ""));
+
+        document.getElementById("p-cover").value = coverUrl;
+        previewCoverImage();
+
+        if (thumbImages.length > 0) {
+          document.getElementById("p-thumbnails").value = [coverUrl, ...thumbImages].join("\n");
+          previewThumbnailImages();
+        }
+
+        document.getElementById("p-gallery").value = galleryUrls.join("\n");
+        previewGalleryImages();
+        galleryCount = galleryUrls.length;
+      }
+
+      showToast(t("toast.appliedUrls", { count: galleryCount }), "success");
     }
 
     // 复制全部链接
@@ -1280,6 +1320,33 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
         img.src = url;
         box.style.display = "block";
       } else {
+        box.style.display = "none";
+      }
+    }
+
+    // 预览顶部缩略图
+    function previewThumbnailImages() {
+      const text = document.getElementById("p-thumbnails").value;
+      const lines = text.split("\n").map(l => l.trim()).filter(l => l.startsWith("http"));
+      const strip = document.getElementById("thumbnails-preview-strip");
+      strip.innerHTML = lines.map(url => `
+        <img src="${url}" class="preview-thumb" onerror="this.style.display='none'">
+      `).join("");
+    }
+
+    // 预览产品视频
+    function previewVideo() {
+      const url = document.getElementById("p-video").value.trim();
+      const box = document.getElementById("video-preview-box");
+      const player = document.getElementById("video-preview-player");
+      if (url && url.startsWith("http")) {
+        if (player.src !== url) {
+          player.src = url;
+        }
+        box.style.display = "block";
+      } else {
+        player.removeAttribute("src");
+        player.load();
         box.style.display = "none";
       }
     }
@@ -1353,6 +1420,16 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
       document.getElementById("p-cover").value = coverUrl;
       previewCoverImage();
 
+      // 3.1 填入顶部缩略图 URLs
+      const thumbUrls = (p.media?.thumbnails || []).map(t => (typeof t === 'string' ? t : t.src)).filter(Boolean);
+      document.getElementById("p-thumbnails").value = thumbUrls.join("\n");
+      previewThumbnailImages();
+
+      // 3.2 填入产品介绍视频 URL
+      const videoUrl = p.video?.url || "";
+      document.getElementById("p-video").value = videoUrl;
+      previewVideo();
+
       // 4. 填入详情切片长图 URLs (将已有切片完整逐行导出)
       const galleryUrls = (p.media?.gallery || []).map(g => (typeof g === 'string' ? g : (g.src || g.href))).filter(Boolean);
       document.getElementById("p-gallery").value = galleryUrls.join("\n");
@@ -1388,6 +1465,8 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
       document.getElementById("product-form").reset();
       document.getElementById("edit-banner").style.display = "none";
       document.getElementById("cover-preview-box").style.display = "none";
+      document.getElementById("thumbnails-preview-strip").innerHTML = "";
+      previewVideo();
       document.getElementById("gallery-preview-strip").innerHTML = "";
       document.getElementById("btn-submit-product").textContent = t("form.submitAdd");
       syncProductId();
@@ -1403,6 +1482,9 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
       const model = document.getElementById("p-model").value.trim();
       const categoryKey = document.getElementById("p-category").value;
       const coverUrl = document.getElementById("p-cover").value.trim();
+      const thumbnailsText = document.getElementById("p-thumbnails").value;
+      const thumbnails = thumbnailsText.split("\n").map(l => l.trim()).filter(l => l.startsWith("http"));
+      const videoUrl = document.getElementById("p-video").value.trim();
       const galleryText = document.getElementById("p-gallery").value;
       const parsedSlices = galleryText.split("\n").map(l => l.trim()).filter(l => l.startsWith("http"));
       const gallery = parsedSlices.length > 0 ? parsedSlices : [coverUrl];
@@ -1411,6 +1493,8 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
         model,
         categoryKey,
         coverUrl,
+        thumbnails,
+        videoUrl,
         gallery,
         zh: {
           title: document.getElementById("p-title-zh").value.trim(),
