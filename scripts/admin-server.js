@@ -173,10 +173,13 @@ function addCategory({ key, zh, ko, en, descZh, descKo, descEn }) {
         </div>
       </section>
     `;
-    // 插入到最后一个 </section> 后面（位于 .product-center__content 闭合前）
-    const contentEndTarget = /(<\/section>\s*)(<\/div>\s*<\/main>|(?=\s*<\/div>\s*<\/main>))/;
-    if (pcHtml.match(contentEndTarget)) {
-      pcHtml = pcHtml.replace(contentEndTarget, `$1${newSection}\n    $2`);
+    // 插入到 .product-center__content 闭合前（优先锚点，其次精准定位 .product-service 之前的双 </div>）
+    const sectionAnchor = '<!-- [AUTO_INJECT_CATEGORY_SECTION] -->';
+    const contentEndTarget = /(<\/section>\s*)(<\/div>\s*<\/div>\s*<section\s+class="product-service")/;
+    if (pcHtml.includes(sectionAnchor)) {
+      pcHtml = pcHtml.replace(sectionAnchor, `${newSection.trim()}\n\n      ${sectionAnchor}`);
+    } else if (pcHtml.match(contentEndTarget)) {
+      pcHtml = pcHtml.replace(contentEndTarget, `$1${newSection}\n      ${sectionAnchor}\n    $2`);
     } else {
       pcHtml = pcHtml.replace('</main>', `${newSection}\n</main>`);
     }
@@ -191,7 +194,8 @@ function addCategory({ key, zh, ko, en, descZh, descKo, descEn }) {
 
     // 定位产品下拉菜单: <section class="mega-board__column..." data-panel="product"> ... <ul> ... </ul>
     const megaNavRegex = /(<section[^>]*data-panel="product"[^>]*>[\s\S]*?<ul>[\s\S]*?)(<\/ul>)/;
-    if (pageHtml.match(megaNavRegex) && !pageHtml.includes(`href="#${safeKey}"`) && !pageHtml.includes(`product-center.html#${safeKey}`)) {
+    const megaMatch = pageHtml.match(megaNavRegex);
+    if (megaMatch && !megaMatch[0].includes(`href="#${safeKey}"`) && !megaMatch[0].includes(`product-center.html#${safeKey}`)) {
       const linkHref = page === 'product-center.html' ? `#${safeKey}` : `product-center.html#${safeKey}`;
       const newMegaLi = `              <li><a href="${linkHref}" data-i18n="panel.product.${safeKey}">${zh}</a></li>\n            `;
       pageHtml = pageHtml.replace(megaNavRegex, `$1${newMegaLi}$2`);

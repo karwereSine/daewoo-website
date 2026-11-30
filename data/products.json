@@ -1,6 +1,721 @@
 {
   "products": [
     {
+      "id": "product-dy-xsn2606",
+      "slug": "dy-xsn2606",
+      "locale": "zh",
+      "backLink": {
+        "href": "product-center.html#blanket",
+        "label": "返回产品中心"
+      },
+      "hero": {
+        "eyebrow": "品质生活 · 智能水暖毯",
+        "title": "DY-XSN2606 喷泉水暖6.0智能水暖毯",
+        "description": "搭载新一代Plumbing 6.0 AI智能水暖系统，速热省电且温润不干燥；毯体无布线零电磁波风险、零压感更柔暖，搭配高清数显控温与便携提手设计。"
+      },
+      "summary": {
+        "cover": {
+          "src": "https://oss.tgripon.com/product-web/DY-XSN2606/00_cover.png",
+          "alt": "DY-XSN2606 喷泉水暖6.0智能水暖毯"
+        },
+        "details": [
+          {
+            "label": "产品编号",
+            "value": "DY-XSN2606"
+          },
+          {
+            "label": "官方售价",
+            "value": "待定"
+          },
+          {
+            "label": "上市时间",
+            "value": "2026-11"
+          },
+          {
+            "label": "产品类别",
+            "value": "品质生活 · 智能水暖毯"
+          }
+        ],
+        "note": "数据来源：大宇家电官方网站，若有更新请以官方公告为准。"
+      },
+      "media": {
+        "thumbnails": [
+          {
+            "src": "https://oss.tgripon.com/product-web/DY-XSN2606/00_cover.png",
+            "alt": "DY-XSN2606 喷泉水暖6.0智能水暖毯 主视图"
+          }
+        ],
+        "gallery": [
+          {
+            "href": "https://oss.tgripon.com/product-web/DY-XSN2606/a1-5.png",
+            "src": "https://oss.tgripon.com/product-web/DY-XSN2606/a1-5.png",
+            "alt": "DY-XSN2606 喷泉水暖6.0智能水暖毯 功能介绍图 1"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/DY-XSN2606/a6-10.png",
+            "src": "https://oss.tgripon.com/product-web/DY-XSN2606/a6-10.png",
+            "alt": "DY-XSN2606 喷泉水暖6.0智能水暖毯 功能介绍图 2"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/DY-XSN2606/a11-15.png",
+            "src": "https://oss.tgripon.com/product-web/DY-XSN2606/a11-15.png",
+            "alt": "DY-XSN2606 喷泉水暖6.0智能水暖毯 功能介绍图 3"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/DY-XSN2606/a16-20.png",
+            "src": "https://oss.tgripon.com/product-web/DY-XSN2606/a16-20.png",
+            "alt": "DY-XSN2606 喷泉水暖6.0智能水暖毯 功能介绍图 4"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/DY-XSN2606/a21-25.png",
+            "src": "https://oss.tgripon.com/product-web/DY-XSN2606/a21-25.png",
+            "alt": "DY-XSN2606 喷泉水暖6.0智能水暖毯 功能介绍图 5"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/DY-XSN2606/a26-30.png",
+            "src": "https://oss.tgripon.com/product-web/DY-XSN2606/a26-30.png",
+            "alt": "DY-XSN2606 喷泉水暖6.0智能水暖毯 功能介绍图 6"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/DY-XSN2606/a31-33.png",
+            "src": "https://oss.tgripon.com/product-web/DY-XSN2606/a31-33.png",
+            "alt": "DY-XSN2606 喷泉水暖6.0智能水暖毯 功能介绍图 7"
+          }
+        ]
+      },
+      "service": {
+        "title": "需要更多帮助？",
+        "description": "联系我们的顾问团队，获取选型建议、使用指导与售后支持安排。",
+        "primaryCta": {
+          "label": "联系顾问",
+          "href": "mailto:support@daewoo.com"
+        },
+        "secondaryCta": {
+          "label": "预约服务中心",
+          "href": "contact.html"
+        }
+      },
+      "translations": {
+        "ko": {
+          "backLink": {
+            "label": "제품 센터로 돌아가기"
+          },
+          "hero": {
+            "eyebrow": "리빙가전 · 스마트 온수매트",
+            "title": "DY-XSN2606 AI 6.0 쾌속 스마트 온수매트",
+            "description": "차세대 Plumbing 6.0 AI 순환 난방 시스템으로 빠르고 절전적인 난방을 구현하며, 무배선·무전자파 설계와 직관적인 디지털 온도 디스플레이로 밤새 촉촉하고 포근한 온기를 유지합니다."
+          },
+          "summary": {
+            "details": [
+              {
+                "label": "제품 모델명",
+                "value": "DY-XSN2606"
+              },
+              {
+                "label": "공식 출시가",
+                "value": "미정"
+              },
+              {
+                "label": "출시 일정",
+                "value": "2026-11"
+              },
+              {
+                "label": "제품 카테고리",
+                "value": "리빙가전 · 스마트 온수매트"
+              }
+            ],
+            "note": "자료 출처: DAEWOO 공식 웹사이트. 상세 정보는 공식 공지를 참고해 주시기 바랍니다."
+          },
+          "service": {
+            "title": "도움이 필요하신가요?",
+            "description": "전문 상담팀에 문의하여 제품 추천, 규격 확인 및 서비스 센터 예약을 안내받으세요.",
+            "primaryCta": {
+              "label": "전문 상담원 문의"
+            },
+            "secondaryCta": {
+              "label": "서비스 센터 예약"
+            }
+          }
+        },
+        "en": {
+          "backLink": {
+            "label": "Back to Product Center"
+          },
+          "hero": {
+            "eyebrow": "Home Comfort · Smart Electric Blanket",
+            "title": "DY-XSN2606 Plumbing 6.0 Smart Water-Heated Blanket",
+            "description": "Powered by the next-gen Plumbing 6.0 AI water-heating system for fast, energy-saving warmth without dryness. Wire-free zero-EMF mattress design with digital temperature display and portable handle."
+          },
+          "summary": {
+            "details": [
+              {
+                "label": "Model No.",
+                "value": "DY-XSN2606"
+              },
+              {
+                "label": "Official Price",
+                "value": "TBD"
+              },
+              {
+                "label": "Release Date",
+                "value": "2026-11"
+              },
+              {
+                "label": "Category",
+                "value": "Home Comfort · Smart Electric Blanket"
+              }
+            ],
+            "note": "Source: DAEWOO Official Website. For updates, please refer to official announcements."
+          },
+          "service": {
+            "title": "Need More Help?",
+            "description": "Connect with our advisory team for sizing guidance, operational instructions, and service center bookings.",
+            "primaryCta": {
+              "label": "Contact Advisor"
+            },
+            "secondaryCta": {
+              "label": "Book Service Center"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "product-dy-sn03",
+      "slug": "dy-sn03",
+      "locale": "zh",
+      "backLink": {
+        "href": "product-center.html#blanket",
+        "label": "返回产品中心"
+      },
+      "hero": {
+        "eyebrow": "品质生活 · 智能水暖毯",
+        "title": "DY-SN03 母婴级智能水暖毯",
+        "description": "精选母婴级A类5A亲肤毯料，水电分离无电磁辐射且支持毯体水洗；内置AI 8大智能模式、缺水自动断电与悬浮静音循环系统，安享整晚温润睡眠。"
+      },
+      "summary": {
+        "cover": {
+          "src": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/00_cover.png",
+          "alt": "DY-SN03 母婴级智能水暖毯"
+        },
+        "details": [
+          {
+            "label": "产品编号",
+            "value": "DY-SN03"
+          },
+          {
+            "label": "官方售价",
+            "value": "待定"
+          },
+          {
+            "label": "上市时间",
+            "value": "2026-11"
+          },
+          {
+            "label": "产品类别",
+            "value": "品质生活 · 智能水暖毯"
+          }
+        ],
+        "note": "数据来源：大宇家电官方网站，若有更新请以官方公告为准。"
+      },
+      "media": {
+        "thumbnails": [
+          {
+            "src": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/00_cover.png",
+            "alt": "DY-SN03 母婴级智能水暖毯 主视图"
+          }
+        ],
+        "gallery": [
+          {
+            "href": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a1-5.png",
+            "src": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a1-5.png",
+            "alt": "DY-SN03 母婴级智能水暖毯 功能介绍图 1"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a6-10.png",
+            "src": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a6-10.png",
+            "alt": "DY-SN03 母婴级智能水暖毯 功能介绍图 2"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a11-15.png",
+            "src": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a11-15.png",
+            "alt": "DY-SN03 母婴级智能水暖毯 功能介绍图 3"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a16-20.png",
+            "src": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a16-20.png",
+            "alt": "DY-SN03 母婴级智能水暖毯 功能介绍图 4"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a21-25.png",
+            "src": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a21-25.png",
+            "alt": "DY-SN03 母婴级智能水暖毯 功能介绍图 5"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a26-30.png",
+            "src": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a26-30.png",
+            "alt": "DY-SN03 母婴级智能水暖毯 功能介绍图 6"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a31-35.png",
+            "src": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a31-35.png",
+            "alt": "DY-SN03 母婴级智能水暖毯 功能介绍图 7"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a36-40.png",
+            "src": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a36-40.png",
+            "alt": "DY-SN03 母婴级智能水暖毯 功能介绍图 8"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a41-42.png",
+            "src": "https://oss.tgripon.com/product-web/Smart_Electric_Blanket_DY-SN03/a41-42.png",
+            "alt": "DY-SN03 母婴级智能水暖毯 功能介绍图 9"
+          }
+        ]
+      },
+      "service": {
+        "title": "需要更多帮助？",
+        "description": "联系我们的顾问团队，获取选型建议、使用指导与售后支持安排。",
+        "primaryCta": {
+          "label": "联系顾问",
+          "href": "mailto:support@daewoo.com"
+        },
+        "secondaryCta": {
+          "label": "预约服务中心",
+          "href": "contact.html"
+        }
+      },
+      "translations": {
+        "ko": {
+          "backLink": {
+            "label": "제품 센터로 돌아가기"
+          },
+          "hero": {
+            "eyebrow": "리빙가전 · 스마트 온수매트",
+            "title": "DY-SN03 프리미엄 AI 스마트 온수매트",
+            "description": "유아용 A등급 5A 저자극 원단과 수전 분리 설계로 전자파 걱정 없이 물세탁이 가능하며, AI 8대 스마트 모드·물 부족 자동 차단·저소음 순환 시스템으로 쾌적한 숙면을 돕습니다."
+          },
+          "summary": {
+            "details": [
+              {
+                "label": "제품 모델명",
+                "value": "DY-SN03"
+              },
+              {
+                "label": "공식 출시가",
+                "value": "미정"
+              },
+              {
+                "label": "출시 일정",
+                "value": "2026-11"
+              },
+              {
+                "label": "제품 카테고리",
+                "value": "리빙가전 · 스마트 온수매트"
+              }
+            ],
+            "note": "자료 출처: DAEWOO 공식 웹사이트. 상세 정보는 공식 공지를 참고해 주시기 바랍니다."
+          },
+          "service": {
+            "title": "도움이 필요하신가요?",
+            "description": "전문 상담팀에 문의하여 제품 추천, 규격 확인 및 서비스 센터 예약을 안내받으세요.",
+            "primaryCta": {
+              "label": "전문 상담원 문의"
+            },
+            "secondaryCta": {
+              "label": "서비스 센터 예약"
+            }
+          }
+        },
+        "en": {
+          "backLink": {
+            "label": "Back to Product Center"
+          },
+          "hero": {
+            "eyebrow": "Home Comfort · Smart Electric Blanket",
+            "title": "DY-SN03 AI Smart Water-Heated Blanket",
+            "description": "Crafted with Class-A baby-safe 5A fabric and water-electricity separation for zero EMF radiation and washable convenience. Features 8 AI heating modes, auto shut-off protection, and ultra-quiet circulation."
+          },
+          "summary": {
+            "details": [
+              {
+                "label": "Model No.",
+                "value": "DY-SN03"
+              },
+              {
+                "label": "Official Price",
+                "value": "TBD"
+              },
+              {
+                "label": "Release Date",
+                "value": "2026-11"
+              },
+              {
+                "label": "Category",
+                "value": "Home Comfort · Smart Electric Blanket"
+              }
+            ],
+            "note": "Source: DAEWOO Official Website. For updates, please refer to official announcements."
+          },
+          "service": {
+            "title": "Need More Help?",
+            "description": "Connect with our advisory team for sizing guidance, operational instructions, and service center bookings.",
+            "primaryCta": {
+              "label": "Contact Advisor"
+            },
+            "secondaryCta": {
+              "label": "Book Service Center"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "product-d10-a",
+      "slug": "d10-a",
+      "locale": "zh",
+      "backLink": {
+        "href": "product-center.html#vacuum",
+        "label": "返回产品中心"
+      },
+      "hero": {
+        "eyebrow": "清洁生活 · 无线吸尘器",
+        "title": "D10-A 无线防缠绕吸尘器",
+        "description": "24000Pa瞬吸大吸力搭配120W澎湃动力，直吸式地刷有效防止毛发缠绕，40分钟长续航与一键倒尘设计，轻松应对全屋多场景清扫。"
+      },
+      "summary": {
+        "cover": {
+          "src": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/00_cover.png",
+          "alt": "D10-A 无线防缠绕吸尘器"
+        },
+        "details": [
+          {
+            "label": "产品编号",
+            "value": "D10-A"
+          },
+          {
+            "label": "官方售价",
+            "value": "待定"
+          },
+          {
+            "label": "上市时间",
+            "value": "2026-11"
+          },
+          {
+            "label": "产品类别",
+            "value": "清洁生活 · 无线吸尘器"
+          }
+        ],
+        "note": "数据来源：大宇家电官方网站，若有更新请以官方公告为准。"
+      },
+      "media": {
+        "thumbnails": [
+          {
+            "src": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/00_cover.png",
+            "alt": "D10-A 无线防缠绕吸尘器 主视图"
+          }
+        ],
+        "gallery": [
+          {
+            "href": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a1-5.png",
+            "src": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a1-5.png",
+            "alt": "D10-A 无线防缠绕吸尘器 功能介绍图 1"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a6-10.png",
+            "src": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a6-10.png",
+            "alt": "D10-A 无线防缠绕吸尘器 功能介绍图 2"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a11-15.png",
+            "src": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a11-15.png",
+            "alt": "D10-A 无线防缠绕吸尘器 功能介绍图 3"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a16-20.png",
+            "src": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a16-20.png",
+            "alt": "D10-A 无线防缠绕吸尘器 功能介绍图 4"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a21-25.png",
+            "src": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a21-25.png",
+            "alt": "D10-A 无线防缠绕吸尘器 功能介绍图 5"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a26-30.png",
+            "src": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a26-30.png",
+            "alt": "D10-A 无线防缠绕吸尘器 功能介绍图 6"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a31-32.png",
+            "src": "https://oss.tgripon.com/product-web/Vacuum_Cleaner_D10-A/a31-32.png",
+            "alt": "D10-A 无线防缠绕吸尘器 功能介绍图 7"
+          }
+        ]
+      },
+      "service": {
+        "title": "需要更多帮助？",
+        "description": "联系我们的顾问团队，获取选型建议、使用指导与售后支持安排。",
+        "primaryCta": {
+          "label": "联系顾问",
+          "href": "mailto:support@daewoo.com"
+        },
+        "secondaryCta": {
+          "label": "预约服务中心",
+          "href": "contact.html"
+        }
+      },
+      "translations": {
+        "ko": {
+          "backLink": {
+            "label": "제품 센터로 돌아가기"
+          },
+          "hero": {
+            "eyebrow": "청소생활 · 무선청소기",
+            "title": "D10-A 무선 엉킴방지 진공청소기",
+            "description": "최대 24000Pa 강력 흡입력과 120W 출력, 머리카락 엉킴을 방지하는 직흡입 브러시, 최대 40분 장시간 사용 및 원터치 먼지 비움으로 집안 구석구석을 간편하게 청소합니다."
+          },
+          "summary": {
+            "details": [
+              {
+                "label": "제품 모델명",
+                "value": "D10-A"
+              },
+              {
+                "label": "공식 출시가",
+                "value": "미정"
+              },
+              {
+                "label": "출시 일정",
+                "value": "2026-11"
+              },
+              {
+                "label": "제품 카테고리",
+                "value": "청소생활 · 무선청소기"
+              }
+            ],
+            "note": "자료 출처: DAEWOO 공식 웹사이트. 상세 정보는 공식 공지를 참고해 주시기 바랍니다."
+          },
+          "service": {
+            "title": "도움이 필요하신가요?",
+            "description": "전문 상담팀에 문의하여 제품 추천, 규격 확인 및 서비스 센터 예약을 안내받으세요.",
+            "primaryCta": {
+              "label": "전문 상담원 문의"
+            },
+            "secondaryCta": {
+              "label": "서비스 센터 예약"
+            }
+          }
+        },
+        "en": {
+          "backLink": {
+            "label": "Back to Product Center"
+          },
+          "hero": {
+            "eyebrow": "Cleaning · Vacuum Cleaner",
+            "title": "D10-A Cordless Anti-Tangle Vacuum Cleaner",
+            "description": "Delivers up to 24,000Pa suction power with a 120W motor, anti-tangle direct-suction floor brush, up to 40-minute runtime, one-touch dust emptying, and versatile multi-surface attachments."
+          },
+          "summary": {
+            "details": [
+              {
+                "label": "Model No.",
+                "value": "D10-A"
+              },
+              {
+                "label": "Official Price",
+                "value": "TBD"
+              },
+              {
+                "label": "Release Date",
+                "value": "2026-11"
+              },
+              {
+                "label": "Category",
+                "value": "Cleaning · Vacuum Cleaner"
+              }
+            ],
+            "note": "Source: DAEWOO Official Website. For updates, please refer to official announcements."
+          },
+          "service": {
+            "title": "Need More Help?",
+            "description": "Connect with our advisory team for sizing guidance, operational instructions, and service center bookings.",
+            "primaryCta": {
+              "label": "Contact Advisor"
+            },
+            "secondaryCta": {
+              "label": "Book Service Center"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "product-hi-027",
+      "slug": "hi-027",
+      "locale": "zh",
+      "backLink": {
+        "href": "product-center.html#iron",
+        "label": "返回产品中心"
+      },
+      "hero": {
+        "eyebrow": "衣物护理 · 手持挂烫机",
+        "title": "HI-027 大水箱手持挂烫机",
+        "description": "170mL可视化大水箱一次熨平整套衣物，1200W大功率30秒急速出汽，8400mm²大面板广域调温，支持高效除菌除螨。"
+      },
+      "summary": {
+        "cover": {
+          "src": "https://oss.tgripon.com/product-web/Steam_Iron_HI-027/00_cover.png",
+          "alt": "HI-027 大水箱手持挂烫机"
+        },
+        "details": [
+          {
+            "label": "产品编号",
+            "value": "HI-027"
+          },
+          {
+            "label": "官方售价",
+            "value": "待定"
+          },
+          {
+            "label": "上市时间",
+            "value": "2026-11"
+          },
+          {
+            "label": "产品类别",
+            "value": "衣物护理 · 手持挂烫机"
+          }
+        ],
+        "note": "数据来源：大宇家电官方网站，若有更新请以官方公告为准。"
+      },
+      "media": {
+        "thumbnails": [
+          {
+            "src": "https://oss.tgripon.com/product-web/Steam_Iron_HI-027/00_cover.png",
+            "alt": "HI-027 大水箱手持挂烫机 主视图"
+          }
+        ],
+        "gallery": [
+          {
+            "href": "https://oss.tgripon.com/product-web/Steam_Iron_HI-027/a1-5.png",
+            "src": "https://oss.tgripon.com/product-web/Steam_Iron_HI-027/a1-5.png",
+            "alt": "HI-027 大水箱手持挂烫机 功能介绍图 1"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Steam_Iron_HI-027/a6-10.png",
+            "src": "https://oss.tgripon.com/product-web/Steam_Iron_HI-027/a6-10.png",
+            "alt": "HI-027 大水箱手持挂烫机 功能介绍图 2"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Steam_Iron_HI-027/a11-15.png",
+            "src": "https://oss.tgripon.com/product-web/Steam_Iron_HI-027/a11-15.png",
+            "alt": "HI-027 大水箱手持挂烫机 功能介绍图 3"
+          },
+          {
+            "href": "https://oss.tgripon.com/product-web/Steam_Iron_HI-027/a16-18.png",
+            "src": "https://oss.tgripon.com/product-web/Steam_Iron_HI-027/a16-18.png",
+            "alt": "HI-027 大水箱手持挂烫机 功能介绍图 4"
+          }
+        ]
+      },
+      "service": {
+        "title": "需要更多帮助？",
+        "description": "联系我们的顾问团队，获取选型建议、使用指导与售后支持安排。",
+        "primaryCta": {
+          "label": "联系顾问",
+          "href": "mailto:support@daewoo.com"
+        },
+        "secondaryCta": {
+          "label": "预约服务中心",
+          "href": "contact.html"
+        }
+      },
+      "translations": {
+        "ko": {
+          "backLink": {
+            "label": "제품 센터로 돌아가기"
+          },
+          "hero": {
+            "eyebrow": "의류케어 · 핸디 스팀다리미",
+            "title": "HI-027 대용량 핸디 스팀다리미",
+            "description": "170mL 투명 대용량 물탱크로 한 번의 급수로 온 옷을 다림질하며, 1200W 강력 출력과 30초 빠른 예열, 8400mm² 와이드 열판으로 99.9% 살균·진드기 케어까지 완성합니다."
+          },
+          "summary": {
+            "details": [
+              {
+                "label": "제품 모델명",
+                "value": "HI-027"
+              },
+              {
+                "label": "공식 출시가",
+                "value": "미정"
+              },
+              {
+                "label": "출시 일정",
+                "value": "2026-11"
+              },
+              {
+                "label": "제품 카테고리",
+                "value": "의류케어 · 핸디 스팀다리미"
+              }
+            ],
+            "note": "자료 출처: DAEWOO 공식 웹사이트. 상세 정보는 공식 공지를 참고해 주시기 바랍니다."
+          },
+          "service": {
+            "title": "도움이 필요하신가요?",
+            "description": "전문 상담팀에 문의하여 제품 추천, 규격 확인 및 서비스 센터 예약을 안내받으세요.",
+            "primaryCta": {
+              "label": "전문 상담원 문의"
+            },
+            "secondaryCta": {
+              "label": "서비스 센터 예약"
+            }
+          }
+        },
+        "en": {
+          "backLink": {
+            "label": "Back to Product Center"
+          },
+          "hero": {
+            "eyebrow": "Garment Care · Steam Iron",
+            "title": "HI-027 Compact Handheld Steam Iron",
+            "description": "Features a 170mL visible water tank for whole-outfit ironing, 1200W power with 30s rapid steam, an 8400mm² wide soleplate, multi-fabric temperature control, and 99.9% sterilization."
+          },
+          "summary": {
+            "details": [
+              {
+                "label": "Model No.",
+                "value": "HI-027"
+              },
+              {
+                "label": "Official Price",
+                "value": "TBD"
+              },
+              {
+                "label": "Release Date",
+                "value": "2026-11"
+              },
+              {
+                "label": "Category",
+                "value": "Garment Care · Steam Iron"
+              }
+            ],
+            "note": "Source: DAEWOO Official Website. For updates, please refer to official announcements."
+          },
+          "service": {
+            "title": "Need More Help?",
+            "description": "Connect with our advisory team for sizing guidance, operational instructions, and service center bookings.",
+            "primaryCta": {
+              "label": "Contact Advisor"
+            },
+            "secondaryCta": {
+              "label": "Book Service Center"
+            }
+          }
+        }
+      }
+    },
+    {
       "id": "product-x25",
       "slug": "x25",
       "locale": "zh",
@@ -1174,14 +1889,14 @@
         "label": "返回产品中心"
       },
       "hero": {
-        "eyebrow": "厨房烹饪 · 破壁料理机",
-        "title": "DY-SM30 复古柔音破壁料理机",
-        "description": "多维降噪低音运行，强力高速电机与精钢刀头深层破壁，复古美学机身搭载智能预设菜单。"
+        "eyebrow": "厨房电器 · 破壁料理",
+        "title": "DY-SM30 钛钢方形静音破壁机",
+        "description": "全新专利方形极简轻复古机身，小巧占地却享0.6–1.2L大容量；方形扰流杯体打破圆杯“共旋”困局，配合钛钢一体无缝内腔，细腻无渣且更易清洗。"
       },
       "summary": {
         "cover": {
-          "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/00_cover.png",
-          "alt": "DY-SM30 复古柔音破壁料理机"
+          "src": "https://oss.tgripon.com/product-web/Food_Processor_DY-SM30/00_cover.png",
+          "alt": "DY-SM30 钛钢方形静音破壁机"
         },
         "details": [
           {
@@ -1198,7 +1913,7 @@
           },
           {
             "label": "产品类别",
-            "value": "厨房烹饪 · 破壁料理机"
+            "value": "厨房电器 · 破壁料理"
           }
         ],
         "note": "数据来源：大宇家电官方网站，若有更新请以官方公告为准。"
@@ -1206,90 +1921,25 @@
       "media": {
         "thumbnails": [
           {
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/00_cover.png",
-            "alt": "DY-SM30 复古柔音破壁料理机 主视图"
+            "src": "https://oss.tgripon.com/product-web/Food_Processor_DY-SM30/00_cover.png",
+            "alt": "DY-SM30 钛钢方形静音破壁机 主视图"
           }
         ],
         "gallery": [
           {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/01_-1-26100G01PM30.png",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/01_-1-26100G01PM30.png",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 1"
+            "href": "https://oss.tgripon.com/product-web/Food_Processor_DY-SM30/a1-5.png",
+            "src": "https://oss.tgripon.com/product-web/Food_Processor_DY-SM30/a1-5.png",
+            "alt": "DY-SM30 钛钢方形静音破壁机 功能介绍图 1"
           },
           {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/02_-1-26100G01PR15.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/02_-1-26100G01PR15.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 2"
+            "href": "https://oss.tgripon.com/product-web/Food_Processor_DY-SM30/a6-10.png",
+            "src": "https://oss.tgripon.com/product-web/Food_Processor_DY-SM30/a6-10.png",
+            "alt": "DY-SM30 钛钢方形静音破壁机 功能介绍图 2"
           },
           {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/03_-1-26100G01Pb94.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/03_-1-26100G01Pb94.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 3"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/04_-1-26100G01Q1515.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/04_-1-26100G01Q1515.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 4"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/05_-1-26100G01Q2U0.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/05_-1-26100G01Q2U0.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 5"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/06_-1-26100G01Q2B1.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/06_-1-26100G01Q2B1.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 6"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/07_-1-26100G01Q4609.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/07_-1-26100G01Q4609.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 7"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/08_-1-26100G01Q4T5.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/08_-1-26100G01Q4T5.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 8"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/09_-1-26100G01Q5612.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/09_-1-26100G01Q5612.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 9"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/10_-1-26100G01QB59.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/10_-1-26100G01QB59.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 10"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/11_-1-26100G01QV44.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/11_-1-26100G01QV44.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 11"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/12_-1-26100G01QQH.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/12_-1-26100G01QQH.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 12"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/13_-1-26100G01Q9194.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/13_-1-26100G01Q9194.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 13"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/14_-1-26100G01R0927.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/14_-1-26100G01R0927.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 14"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/15_-1-26100G01R1562.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/15_-1-26100G01R1562.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 15"
-          },
-          {
-            "href": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/16_-1-26100G01R2322.jpg",
-            "src": "https://oss.tgripon.com/product-web/Blender_DY-SM30/ko/16_-1-26100G01R2322.jpg",
-            "alt": "DY-SM30 复古柔音破壁料理机 功能介绍图 16"
+            "href": "https://oss.tgripon.com/product-web/Food_Processor_DY-SM30/a11-15.png",
+            "src": "https://oss.tgripon.com/product-web/Food_Processor_DY-SM30/a11-15.png",
+            "alt": "DY-SM30 钛钢方形静音破壁机 功能介绍图 3"
           }
         ]
       },
@@ -1311,9 +1961,9 @@
             "label": "제품 센터로 돌아가기"
           },
           "hero": {
-            "eyebrow": "주방가전 · 블렌더",
-            "title": "DY-SM30 저소음 레트로 블렌더",
-            "description": "다중 소음 저감 설계와 강력한 고속 모터, 클래식 레트로 감성과 스마트 다기능 메뉴가 돋보이는 프리미엄 믹서기."
+            "eyebrow": "주방가전 · 블렌더·주서기",
+            "title": "DY-SM30 티타늄 스퀘어 초고속 블렌더",
+            "description": "특허받은 미니멀 스퀘어 디자인으로 콤팩트한 공간에 0.6~1.2L 넉넉한 용량을 담았으며, 4각 와류 분쇄와 이음새 없는 티타늄 스틸 내솥으로 찌꺼기 없이 부드럽고 위생적인 요리를 완성합니다."
           },
           "summary": {
             "details": [
@@ -1331,7 +1981,7 @@
               },
               {
                 "label": "제품 카테고리",
-                "value": "주방가전 · 블렌더"
+                "value": "주방가전 · 블렌더·주서기"
               }
             ],
             "note": "자료 출처: DAEWOO 공식 웹사이트. 상세 정보는 공식 공지를 참고해 주시기 바랍니다."
@@ -1352,9 +2002,9 @@
             "label": "Back to Product Center"
           },
           "hero": {
-            "eyebrow": "Kitchen Appliances · Blender",
-            "title": "DY-SM30 Retro Low-noise Blender",
-            "description": "Multi-dimensional noise reduction with a high-torque motor and precision steel blades for creamy smoothies and hot soups."
+            "eyebrow": "Kitchen Appliances · Blender & Juicer",
+            "title": "DY-SM30 Titanium Square High-Speed Blender",
+            "description": "Patented minimalist square design packs a flexible 0.6–1.2L capacity into a compact footprint. Its 90° vortex chamber eliminates dead zones for ultra-smooth blending inside a seamless titanium-steel interior."
           },
           "summary": {
             "details": [
@@ -1372,7 +2022,7 @@
               },
               {
                 "label": "Category",
-                "value": "Kitchen Appliances · Blender"
+                "value": "Kitchen Appliances · Blender & Juicer"
               }
             ],
             "note": "Source: DAEWOO Official Website. For updates, please refer to official announcements."
