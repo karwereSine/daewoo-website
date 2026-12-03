@@ -502,7 +502,7 @@
         </button>
       </div>
 
-      <form id="product-form" onsubmit="handleProductSubmit(event)">
+      <form id="product-form" novalidate onsubmit="handleProductSubmit(event)">
         <!-- 基础配置 -->
         <div class="form-grid">
           <div class="form-group">
@@ -1404,9 +1404,13 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
       const displayTitle = getLocalizedProductTitle(p);
       document.getElementById("edit-product-label").textContent = `${displayTitle} (${p.id})`;
 
-      // 1. 填入型号
+      // 1. 填入型号并锁定为只读（防止误改型号生成重复脏数据）
       const rawModel = p.slug || p.id.replace(/^product-/, '');
-      document.getElementById("p-model").value = rawModel;
+      const modelInput = document.getElementById("p-model");
+      modelInput.value = rawModel;
+      modelInput.readOnly = true;
+      modelInput.style.background = "#f1f5f9";
+      modelInput.style.cursor = "not-allowed";
       syncProductId();
 
       // 2. 选中分类
@@ -1463,6 +1467,10 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
       isEditingProduct = false;
       editingProductId = "";
       document.getElementById("product-form").reset();
+      const modelInput = document.getElementById("p-model");
+      modelInput.readOnly = false;
+      modelInput.style.background = "";
+      modelInput.style.cursor = "";
       document.getElementById("edit-banner").style.display = "none";
       document.getElementById("cover-preview-box").style.display = "none";
       document.getElementById("thumbnails-preview-strip").innerHTML = "";
@@ -1475,13 +1483,65 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
     // 提交新产品 / 保存编辑
     async function handleProductSubmit(e) {
       e.preventDefault();
-      const btn = document.getElementById("btn-submit-product");
-      btn.disabled = true;
-      btn.textContent = isEditingProduct ? t("form.submittingEdit") : t("form.submittingAdd");
 
       const model = document.getElementById("p-model").value.trim();
       const categoryKey = document.getElementById("p-category").value;
       const coverUrl = document.getElementById("p-cover").value.trim();
+      const titleZh = document.getElementById("p-title-zh").value.trim();
+      const titleKo = document.getElementById("p-title-ko").value.trim();
+      const titleEn = document.getElementById("p-title-en").value.trim();
+
+      // 显式校验必填项（解决隐藏语言 Tab 中 required 导致页面假死的问题）
+      if (!model) {
+        document.getElementById("p-model").focus();
+        showToast("请填写产品型号", "error");
+        return;
+      }
+      if (!categoryKey) {
+        document.getElementById("p-category").focus();
+        showToast("请选择所属分类", "error");
+        return;
+      }
+      if (!coverUrl || !coverUrl.startsWith("http")) {
+        document.getElementById("p-cover").focus();
+        showToast("请填写有效的封面主图 URL (以 http 开头)", "error");
+        return;
+      }
+      if (!titleZh) {
+        switchLangTab("zh");
+        document.getElementById("p-title-zh").focus();
+        showToast("请填写中文产品标题", "error");
+        return;
+      }
+      if (!titleKo) {
+        switchLangTab("ko");
+        document.getElementById("p-title-ko").focus();
+        showToast("请填写韩文产品标题 (한국어)", "error");
+        return;
+      }
+      if (!titleEn) {
+        switchLangTab("en");
+        document.getElementById("p-title-en").focus();
+        showToast("请填写英文产品标题 (English)", "error");
+        return;
+      }
+
+      // 新建模式下检测是否与已有型号撞 ID，防止静默覆盖老产品
+      const modelKey = model.toLowerCase().replace(/[^a-z0-9_-]/g, '');
+      const targetId = `product-${modelKey}`;
+      if (!isEditingProduct) {
+        const dup = (appState.products || []).find(item => item.id === targetId);
+        if (dup) {
+          const dupTitle = getLocalizedProductTitle(dup);
+          const ok = confirm(`检测到已存在相同型号的产品：${dupTitle} (${targetId})。\n\n继续保存将会覆盖原产品数据，是否确认覆盖？\n（如不想覆盖，请点击取消并更换产品型号）`);
+          if (!ok) return;
+        }
+      }
+
+      const btn = document.getElementById("btn-submit-product");
+      btn.disabled = true;
+      btn.textContent = isEditingProduct ? t("form.submittingEdit") : t("form.submittingAdd");
+
       const thumbnailsText = document.getElementById("p-thumbnails").value;
       const thumbnails = thumbnailsText.split("\n").map(l => l.trim()).filter(l => l.startsWith("http"));
       const videoUrl = document.getElementById("p-video").value.trim();
@@ -1497,17 +1557,17 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
         videoUrl,
         gallery,
         zh: {
-          title: document.getElementById("p-title-zh").value.trim(),
+          title: titleZh,
           category: document.getElementById("p-category-name-zh").value.trim(),
           summary: document.getElementById("p-summary-zh").value.trim()
         },
         ko: {
-          title: document.getElementById("p-title-ko").value.trim(),
+          title: titleKo,
           category: document.getElementById("p-category-name-ko").value.trim(),
           summary: document.getElementById("p-summary-ko").value.trim()
         },
         en: {
-          title: document.getElementById("p-title-en").value.trim(),
+          title: titleEn,
           category: document.getElementById("p-category-name-en").value.trim(),
           summary: document.getElementById("p-summary-en").value.trim()
         }

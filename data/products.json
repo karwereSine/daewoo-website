@@ -3246,7 +3246,7 @@
       "slug": "s30pro",
       "locale": "zh",
       "backLink": {
-        "href": "product-center.html#home-appliances",
+        "href": "product-center.html#cooker",
         "label": "返回产品中心"
       },
       "hero": {
@@ -3412,7 +3412,7 @@
       "slug": "hi-029pro",
       "locale": "zh",
       "backLink": {
-        "href": "product-center.html#home-appliances",
+        "href": "product-center.html#iron",
         "label": "返回产品中心"
       },
       "hero": {

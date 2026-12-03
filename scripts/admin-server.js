@@ -90,31 +90,74 @@ function getProducts() {
   }
 }
 
-// 获取分类列表（默认分类 + 动态解析 product-center.html）
+// HTML 属性与文本安全转义
+function escapeHtml(str) {
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+// 从 js/app.js 对应语言区块中安全读取字典值
+function extractI18nValue(appJs, lang, dictKey) {
+  const startMatch = appJs.match(new RegExp(`\\b${lang}:\\s*\\{`));
+  if (!startMatch) return '';
+  const startIdx = startMatch.index;
+  const nextLang = lang === 'zh' ? 'ko' : (lang === 'ko' ? 'en' : null);
+  let endIdx = appJs.length;
+  if (nextLang) {
+    const nextMatch = appJs.slice(startIdx + 10).match(new RegExp(`\\b${nextLang}:\\s*\\{`));
+    if (nextMatch) endIdx = startIdx + 10 + nextMatch.index;
+  }
+  const block = appJs.slice(startIdx, endIdx);
+  const escapedKey = dictKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const valMatch = block.match(new RegExp(`"${escapedKey}"\\s*:\\s*("(?:\\\\.|[^"\\\\])*")`));
+  if (!valMatch) return '';
+  try {
+    return JSON.parse(valMatch[1]);
+  } catch (e) {
+    return '';
+  }
+}
+
+// 清理 js/app.js 中某型号的产品卡片词条
+function cleanAppJsProductEntries(appJs, modelKey) {
+  const escapedKey = modelKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const regCategory = new RegExp(`\\s*"productCenter\\.cards\\.${escapedKey}\\.category":\\s*"(?:\\\\.|[^"\\\\])*",?`, 'g');
+  const regTitle = new RegExp(`\\s*"productCenter\\.cards\\.${escapedKey}\\.title":\\s*"(?:\\\\.|[^"\\\\])*",?`, 'g');
+  return appJs.replace(regCategory, '').replace(regTitle, '');
+}
+
+// 获取分类列表（默认分类 + 动态解析 product-center.html 并从 js/app.js 读取三语）
 function getCategories() {
   const cats = [...DEFAULT_CATEGORIES];
   const catKeys = new Set(cats.map(c => c.key));
 
   try {
     const pcHtml = fs.readFileSync(PRODUCT_CENTER_HTML_PATH, 'utf-8');
+    const appJs = fs.existsSync(APP_JS_PATH) ? fs.readFileSync(APP_JS_PATH, 'utf-8') : '';
     const sectionRegex = /<section\s+id="([^"]+)"\s+class="product-section">/g;
     let match;
     while ((match = sectionRegex.exec(pcHtml)) !== null) {
       const key = match[1];
       if (!catKeys.has(key)) {
         catKeys.add(key);
-        // 尝试解析标题
         const after = pcHtml.slice(match.index, match.index + 800);
         const titleMatch = after.match(/<h2[^>]*class="product-section__title"[^>]*>([^<]+)<\/h2>/);
-        const zh = titleMatch ? titleMatch[1].trim() : key;
+        const fallbackZh = titleMatch ? titleMatch[1].trim() : key;
+        const zh = extractI18nValue(appJs, 'zh', `panel.product.${key}`) || fallbackZh;
+        const ko = extractI18nValue(appJs, 'ko', `panel.product.${key}`) || zh;
+        const en = extractI18nValue(appJs, 'en', `panel.product.${key}`) || key;
         cats.push({
           key,
           zh,
-          ko: zh,
-          en: key,
-          descZh: '',
-          descKo: '',
-          descEn: ''
+          ko,
+          en,
+          descZh: extractI18nValue(appJs, 'zh', `productCenter.${key}.description`),
+          descKo: extractI18nValue(appJs, 'ko', `productCenter.${key}.description`),
+          descEn: extractI18nValue(appJs, 'en', `productCenter.${key}.description`)
         });
       }
     }
@@ -129,16 +172,16 @@ function addCategory({ key, zh, ko, en, descZh, descKo, descEn }) {
   if (!key || !zh) throw new Error('分类 key 和中文名称不能为空');
   const safeKey = key.toLowerCase().replace(/[^a-z0-9_-]/g, '');
 
-  // 1. 注入 js/app.js 三语字典
+  // 1. 注入 js/app.js 三语字典 (使用 JSON.stringify 严格转义，防止引号/换行符破坏语法)
   let appJs = fs.readFileSync(APP_JS_PATH, 'utf-8');
   const zhInjectAnchor = '// [AUTO_INJECT_ZH]';
   const koInjectAnchor = '// [AUTO_INJECT_KO]';
   const enInjectAnchor = '// [AUTO_INJECT_EN]';
 
   if (!appJs.includes(`"panel.product.${safeKey}"`)) {
-    const zhEntry = `      "panel.product.${safeKey}": "${zh}",\n      "productCenter.${safeKey}.description": "${descZh || ''}",\n      ${zhInjectAnchor}`;
-    const koEntry = `      "panel.product.${safeKey}": "${ko || zh}",\n      "productCenter.${safeKey}.description": "${descKo || descZh || ''}",\n      ${koInjectAnchor}`;
-    const enEntry = `      "panel.product.${safeKey}": "${en || safeKey}",\n      "productCenter.${safeKey}.description": "${descEn || descZh || ''}",\n      ${enInjectAnchor}`;
+    const zhEntry = `      "panel.product.${safeKey}": ${JSON.stringify(zh)},\n      "productCenter.${safeKey}.description": ${JSON.stringify(descZh || '')},\n      ${zhInjectAnchor}`;
+    const koEntry = `      "panel.product.${safeKey}": ${JSON.stringify(ko || zh)},\n      "productCenter.${safeKey}.description": ${JSON.stringify(descKo || descZh || '')},\n      ${koInjectAnchor}`;
+    const enEntry = `      "panel.product.${safeKey}": ${JSON.stringify(en || safeKey)},\n      "productCenter.${safeKey}.description": ${JSON.stringify(descEn || descZh || '')},\n      ${enInjectAnchor}`;
 
     appJs = appJs.replace(zhInjectAnchor, zhEntry);
     appJs = appJs.replace(koInjectAnchor, koEntry);
@@ -148,24 +191,26 @@ function addCategory({ key, zh, ko, en, descZh, descKo, descEn }) {
 
   // 2. 更新 product-center.html: 侧边栏导航 + 新增专区
   let pcHtml = fs.readFileSync(PRODUCT_CENTER_HTML_PATH, 'utf-8');
+  const safeZhHtml = escapeHtml(zh);
+  const safeDescZhHtml = escapeHtml(descZh || '');
 
   // 2.1 侧边栏导航
   const sidebarNavTarget = /(<nav\s+class="product-center__nav"[^>]*>\s*<ul>[\s\S]*?)(<\/ul>)/;
   if (pcHtml.match(sidebarNavTarget) && !pcHtml.includes(`href="#${safeKey}"`)) {
-    const newSidebarLi = `            <li><a href="#${safeKey}" data-i18n="panel.product.${safeKey}">${zh}</a></li>\n          `;
+    const newSidebarLi = `            <li><a href="#${safeKey}" data-i18n="panel.product.${safeKey}">${safeZhHtml}</a></li>\n          `;
     pcHtml = pcHtml.replace(sidebarNavTarget, `$1${newSidebarLi}$2`);
   }
 
   // 2.2 主区域专区结构
   if (!pcHtml.includes(`id="${safeKey}"`)) {
     const newSection = `
-      <!-- 分类: ${zh} -->
+      <!-- 分类: ${safeZhHtml} -->
       <section id="${safeKey}" class="product-section">
         <header class="product-section__header">
           <p class="product-section__eyebrow" data-i18n="productCenter.collection">产品系列</p>
-          <h2 class="product-section__title" data-i18n="panel.product.${safeKey}">${zh}</h2>
+          <h2 class="product-section__title" data-i18n="panel.product.${safeKey}">${safeZhHtml}</h2>
           <p class="product-section__description" data-i18n="productCenter.${safeKey}.description">
-            ${descZh || ''}
+            ${safeDescZhHtml}
           </p>
         </header>
         <div class="product-feature-grid">
@@ -402,54 +447,59 @@ function addProduct(payload) {
   }
   fs.writeFileSync(PRODUCTS_JSON_PATH, JSON.stringify(productsData, null, 2), 'utf-8');
 
-  // 2. 注入 js/app.js 三语字典 (Step 3: 绝不遗漏)
+  // 2. 注入 js/app.js 三语字典 (Step 3: 绝不遗漏，使用 JSON.stringify 严格转义)
   let appJs = fs.readFileSync(APP_JS_PATH, 'utf-8');
   const zhInjectAnchor = '// [AUTO_INJECT_ZH]';
   const koInjectAnchor = '// [AUTO_INJECT_KO]';
   const enInjectAnchor = '// [AUTO_INJECT_EN]';
 
   // 先清理可能已存在的旧词条（避免重复累加）
-  const cleanOldEntries = (content, mKey) => {
-    const regCategory = new RegExp(`\\s*"productCenter\\.cards\\.${mKey}\\.category":\\s*"[^"]*",?`, 'g');
-    const regTitle = new RegExp(`\\s*"productCenter\\.cards\\.${mKey}\\.title":\\s*"[^"]*",?`, 'g');
-    return content.replace(regCategory, '').replace(regTitle, '');
-  };
+  appJs = cleanAppJsProductEntries(appJs, modelKey);
 
-  appJs = cleanOldEntries(appJs, modelKey);
-
-  const zhEntries = `      "productCenter.cards.${modelKey}.category": "${zh.category}",\n      "productCenter.cards.${modelKey}.title": "${zh.title}",\n      ${zhInjectAnchor}`;
-  const koEntries = `      "productCenter.cards.${modelKey}.category": "${ko?.category || zh.category}",\n      "productCenter.cards.${modelKey}.title": "${ko?.title || zh.title}",\n      ${koInjectAnchor}`;
-  const enEntries = `      "productCenter.cards.${modelKey}.category": "${en?.category || zh.category}",\n      "productCenter.cards.${modelKey}.title": "${en?.title || zh.title}",\n      ${enInjectAnchor}`;
+  const zhEntries = `      "productCenter.cards.${modelKey}.category": ${JSON.stringify(zh.category || '')},\n      "productCenter.cards.${modelKey}.title": ${JSON.stringify(zh.title)},\n      ${zhInjectAnchor}`;
+  const koEntries = `      "productCenter.cards.${modelKey}.category": ${JSON.stringify(ko?.category || zh.category || '')},\n      "productCenter.cards.${modelKey}.title": ${JSON.stringify(ko?.title || zh.title)},\n      ${koInjectAnchor}`;
+  const enEntries = `      "productCenter.cards.${modelKey}.category": ${JSON.stringify(en?.category || zh.category || '')},\n      "productCenter.cards.${modelKey}.title": ${JSON.stringify(en?.title || zh.title)},\n      ${enInjectAnchor}`;
 
   appJs = appJs.replace(zhInjectAnchor, zhEntries);
   appJs = appJs.replace(koInjectAnchor, koEntries);
   appJs = appJs.replace(enInjectAnchor, enEntries);
   fs.writeFileSync(APP_JS_PATH, appJs, 'utf-8');
 
-  // 3. 更新 product-center.html (Step 4 & 避坑指南：防裁切、内联样式兜底、原位安全更新)
+  // 3. 更新 product-center.html (Step 4 & 避坑指南：防裁切、内联样式兜底、支持同分类原位更新与跨分类移动)
   let pcHtml = fs.readFileSync(PRODUCT_CENTER_HTML_PATH, 'utf-8');
+  const safeTitleHtml = escapeHtml(zh.title);
+  const safeCategoryHtml = escapeHtml(zh.category || '');
+  const safeCoverAttr = escapeHtml(coverUrl);
 
   const newCardHtml = `
-          <!-- 产品: ${zh.title} (SOP规范: 内联样式防裁切兜底) -->
+          <!-- 产品: ${safeTitleHtml} (SOP规范: 内联样式防裁切兜底) -->
           <article class="product-feature-card">
             <header class="product-feature-card__header">
-              <span class="product-feature-card__category" data-i18n="productCenter.cards.${modelKey}.category">${zh.category}</span>
-              <h3 class="product-feature-card__title" data-i18n="productCenter.cards.${modelKey}.title">${zh.title}</h3>
+              <span class="product-feature-card__category" data-i18n="productCenter.cards.${modelKey}.category">${safeCategoryHtml}</span>
+              <h3 class="product-feature-card__title" data-i18n="productCenter.cards.${modelKey}.title">${safeTitleHtml}</h3>
             </header>
             <div class="product-feature-card__image product-feature-card__image--contain">
-              <img src="${coverUrl}" alt="${zh.title}" loading="lazy" style="object-fit: contain; box-sizing: border-box; padding: 14px; background: #ffffff;" />
+              <img src="${safeCoverAttr}" alt="${safeTitleHtml}" loading="lazy" style="object-fit: contain; box-sizing: border-box; padding: 14px; background: #ffffff;" />
             </div>
             <p class="product-feature-card__price" data-i18n="productCenter.cards.priceTbd">价格待定</p>
             <a class="product-feature-card__link" href="product.html?id=${productId}" data-i18n="productCenter.cards.viewDetails">查看详情</a>
           </article>`;
 
-  // 使用安全切片替换函数进行原位精准替换，彻底杜绝跨标签吞噬其他专区
-  const replacedHtml = safeReplaceProductCard(pcHtml, productId, newCardHtml);
-  if (replacedHtml !== null) {
-    pcHtml = replacedHtml;
+  // 判断现有卡片是否已经在目标分类 section 内：同分类原位替换，跨分类则移除旧卡再插入新分类顶部
+  const escapedCatKey = categoryKey.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const targetSectionRegex = new RegExp(`<section[^>]*id="${escapedCatKey}"[^>]*>[\\s\\S]*?<\\/section>`);
+  const targetSectionMatch = pcHtml.match(targetSectionRegex);
+  const isInTargetSection = Boolean(targetSectionMatch && targetSectionMatch[0].includes(`product.html?id=${productId}`));
+
+  if (isInTargetSection) {
+    const replacedHtml = safeReplaceProductCard(pcHtml, productId, newCardHtml);
+    if (replacedHtml !== null) {
+      pcHtml = replacedHtml;
+    }
   } else {
-    // 若不存在，作为新品插入该分类最顶部
-    const sectionTarget = new RegExp(`(<section[^>]*id="${categoryKey}"[^>]*>[\\s\\S]*?<div\\s+class="product-feature-grid">)`);
+    // 若存在旧卡片（其他分类），先安全移除，再插入新分类顶部
+    pcHtml = safeRemoveProductCard(pcHtml, productId);
+    const sectionTarget = new RegExp(`(<section[^>]*id="${escapedCatKey}"[^>]*>[\\s\\S]*?<div\\s+class="product-feature-grid">)`);
     if (pcHtml.match(sectionTarget)) {
       pcHtml = pcHtml.replace(sectionTarget, `$1\n${newCardHtml.trim()}`);
     } else {
@@ -471,6 +521,7 @@ function deleteProduct(productId) {
   // 1. 从 data/products.json 移除
   const productsRaw = fs.readFileSync(PRODUCTS_JSON_PATH, 'utf-8');
   const productsData = JSON.parse(productsRaw);
+  const removedItem = (productsData.products || []).find(p => p.id === productId);
   productsData.products = (productsData.products || []).filter(p => p.id !== productId);
   fs.writeFileSync(PRODUCTS_JSON_PATH, JSON.stringify(productsData, null, 2), 'utf-8');
 
@@ -479,7 +530,17 @@ function deleteProduct(productId) {
   pcHtml = safeRemoveProductCard(pcHtml, productId);
   fs.writeFileSync(PRODUCT_CENTER_HTML_PATH, pcHtml, 'utf-8');
 
-  // 3. 全站递增版本号
+  // 3. 同步清理 js/app.js 残余卡片词条
+  const modelKey = (removedItem?.slug || productId.replace(/^product-/, '')).toLowerCase().replace(/[^a-z0-9_-]/g, '');
+  if (modelKey && fs.existsSync(APP_JS_PATH)) {
+    let appJs = fs.readFileSync(APP_JS_PATH, 'utf-8');
+    const cleanedAppJs = cleanAppJsProductEntries(appJs, modelKey);
+    if (cleanedAppJs !== appJs) {
+      fs.writeFileSync(APP_JS_PATH, cleanedAppJs, 'utf-8');
+    }
+  }
+
+  // 4. 全站递增版本号
   const newV = bumpAllPagesVersion();
   return { success: true, version: newV };
 }
@@ -494,8 +555,12 @@ const MIME_TYPES = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
+  '.webp': 'image/webp',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
+  '.mp4': 'video/mp4',
+  '.webm': 'video/webm',
+  '.mov': 'video/quicktime',
   '.woff': 'font/woff',
   '.woff2': 'font/woff2'
 };
