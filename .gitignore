@@ -28,3 +28,4 @@ target/
 *.swo
 *~
 key/
+scripts/.oss-config.json

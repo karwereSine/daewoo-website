@@ -6,6 +6,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
+const crypto = require('crypto');
 const { spawn } = require('child_process');
 
 const PORT = process.env.PORT || 3000;
@@ -14,10 +15,16 @@ const PRODUCTS_JSON_PATH = path.join(ROOT_DIR, 'data/products.json');
 const APP_JS_PATH = path.join(ROOT_DIR, 'js/app.js');
 const PRODUCT_CENTER_HTML_PATH = path.join(ROOT_DIR, 'product-center.html');
 const DEPLOY_SCRIPT_PATH = path.join(ROOT_DIR, 'deploy-oss.sh');
+const OSS_CONFIG_PATH = path.join(__dirname, '.oss-config.json');
 
 const OSSUTIL_BIN = '/Users/sin/bin/ossutil';
-const OSS_MEDIA_BUCKET = 'oss://tgripon';
-const OSS_MEDIA_BASE_URL = 'https://oss.tgripon.com';
+const DEFAULT_OSS_SETTINGS = {
+  mediaBucket: 'tgripon',
+  mediaEndpoint: 'oss-cn-guangzhou.aliyuncs.com',
+  mediaBaseUrl: 'https://oss.tgripon.com',
+  deployBucket: 'daewoo',
+  deployEndpoint: 'oss-cn-beijing.aliyuncs.com'
+};
 const UPLOAD_TEMP_DIR = path.join(os.tmpdir(), 'daewoo-media-uploads');
 if (!fs.existsSync(UPLOAD_TEMP_DIR)) {
   fs.mkdirSync(UPLOAD_TEMP_DIR, { recursive: true });
@@ -183,9 +190,9 @@ function addCategory({ key, zh, ko, en, descZh, descKo, descEn }) {
     const koEntry = `      "panel.product.${safeKey}": ${JSON.stringify(ko || zh)},\n      "productCenter.${safeKey}.description": ${JSON.stringify(descKo || descZh || '')},\n      ${koInjectAnchor}`;
     const enEntry = `      "panel.product.${safeKey}": ${JSON.stringify(en || safeKey)},\n      "productCenter.${safeKey}.description": ${JSON.stringify(descEn || descZh || '')},\n      ${enInjectAnchor}`;
 
-    appJs = appJs.replace(zhInjectAnchor, zhEntry);
-    appJs = appJs.replace(koInjectAnchor, koEntry);
-    appJs = appJs.replace(enInjectAnchor, enEntry);
+    appJs = appJs.replace(zhInjectAnchor, () => zhEntry);
+    appJs = appJs.replace(koInjectAnchor, () => koEntry);
+    appJs = appJs.replace(enInjectAnchor, () => enEntry);
     fs.writeFileSync(APP_JS_PATH, appJs, 'utf-8');
   }
 
@@ -198,7 +205,7 @@ function addCategory({ key, zh, ko, en, descZh, descKo, descEn }) {
   const sidebarNavTarget = /(<nav\s+class="product-center__nav"[^>]*>\s*<ul>[\s\S]*?)(<\/ul>)/;
   if (pcHtml.match(sidebarNavTarget) && !pcHtml.includes(`href="#${safeKey}"`)) {
     const newSidebarLi = `            <li><a href="#${safeKey}" data-i18n="panel.product.${safeKey}">${safeZhHtml}</a></li>\n          `;
-    pcHtml = pcHtml.replace(sidebarNavTarget, `$1${newSidebarLi}$2`);
+    pcHtml = pcHtml.replace(sidebarNavTarget, (_, p1, p2) => `${p1}${newSidebarLi}${p2}`);
   }
 
   // 2.2 主区域专区结构
@@ -222,11 +229,11 @@ function addCategory({ key, zh, ko, en, descZh, descKo, descEn }) {
     const sectionAnchor = '<!-- [AUTO_INJECT_CATEGORY_SECTION] -->';
     const contentEndTarget = /(<\/section>\s*)(<\/div>\s*<\/div>\s*<section\s+class="product-service")/;
     if (pcHtml.includes(sectionAnchor)) {
-      pcHtml = pcHtml.replace(sectionAnchor, `${newSection.trim()}\n\n      ${sectionAnchor}`);
+      pcHtml = pcHtml.replace(sectionAnchor, () => `${newSection.trim()}\n\n      ${sectionAnchor}`);
     } else if (pcHtml.match(contentEndTarget)) {
-      pcHtml = pcHtml.replace(contentEndTarget, `$1${newSection}\n      ${sectionAnchor}\n    $2`);
+      pcHtml = pcHtml.replace(contentEndTarget, (_, p1, p2) => `${p1}${newSection}\n      ${sectionAnchor}\n    ${p2}`);
     } else {
-      pcHtml = pcHtml.replace('</main>', `${newSection}\n</main>`);
+      pcHtml = pcHtml.replace('</main>', () => `${newSection}\n</main>`);
     }
   }
   fs.writeFileSync(PRODUCT_CENTER_HTML_PATH, pcHtml, 'utf-8');
@@ -242,8 +249,8 @@ function addCategory({ key, zh, ko, en, descZh, descKo, descEn }) {
     const megaMatch = pageHtml.match(megaNavRegex);
     if (megaMatch && !megaMatch[0].includes(`href="#${safeKey}"`) && !megaMatch[0].includes(`product-center.html#${safeKey}`)) {
       const linkHref = page === 'product-center.html' ? `#${safeKey}` : `product-center.html#${safeKey}`;
-      const newMegaLi = `              <li><a href="${linkHref}" data-i18n="panel.product.${safeKey}">${zh}</a></li>\n            `;
-      pageHtml = pageHtml.replace(megaNavRegex, `$1${newMegaLi}$2`);
+      const newMegaLi = `              <li><a href="${linkHref}" data-i18n="panel.product.${safeKey}">${safeZhHtml}</a></li>\n            `;
+      pageHtml = pageHtml.replace(megaNavRegex, (_, p1, p2) => `${p1}${newMegaLi}${p2}`);
       fs.writeFileSync(pagePath, pageHtml, 'utf-8');
     }
   });
@@ -460,9 +467,9 @@ function addProduct(payload) {
   const koEntries = `      "productCenter.cards.${modelKey}.category": ${JSON.stringify(ko?.category || zh.category || '')},\n      "productCenter.cards.${modelKey}.title": ${JSON.stringify(ko?.title || zh.title)},\n      ${koInjectAnchor}`;
   const enEntries = `      "productCenter.cards.${modelKey}.category": ${JSON.stringify(en?.category || zh.category || '')},\n      "productCenter.cards.${modelKey}.title": ${JSON.stringify(en?.title || zh.title)},\n      ${enInjectAnchor}`;
 
-  appJs = appJs.replace(zhInjectAnchor, zhEntries);
-  appJs = appJs.replace(koInjectAnchor, koEntries);
-  appJs = appJs.replace(enInjectAnchor, enEntries);
+  appJs = appJs.replace(zhInjectAnchor, () => zhEntries);
+  appJs = appJs.replace(koInjectAnchor, () => koEntries);
+  appJs = appJs.replace(enInjectAnchor, () => enEntries);
   fs.writeFileSync(APP_JS_PATH, appJs, 'utf-8');
 
   // 3. 更新 product-center.html (Step 4 & 避坑指南：防裁切、内联样式兜底、支持同分类原位更新与跨分类移动)
@@ -501,9 +508,9 @@ function addProduct(payload) {
     pcHtml = safeRemoveProductCard(pcHtml, productId);
     const sectionTarget = new RegExp(`(<section[^>]*id="${escapedCatKey}"[^>]*>[\\s\\S]*?<div\\s+class="product-feature-grid">)`);
     if (pcHtml.match(sectionTarget)) {
-      pcHtml = pcHtml.replace(sectionTarget, `$1\n${newCardHtml.trim()}`);
+      pcHtml = pcHtml.replace(sectionTarget, (_, p1) => `${p1}\n${newCardHtml.trim()}`);
     } else {
-      pcHtml = pcHtml.replace(/(<div\s+class="product-feature-grid">)/, `$1\n${newCardHtml.trim()}`);
+      pcHtml = pcHtml.replace(/(<div\s+class="product-feature-grid">)/, (_, p1) => `${p1}\n${newCardHtml.trim()}`);
     }
   }
   fs.writeFileSync(PRODUCT_CENTER_HTML_PATH, pcHtml, 'utf-8');
@@ -556,14 +563,355 @@ const MIME_TYPES = {
   '.jpeg': 'image/jpeg',
   '.gif': 'image/gif',
   '.webp': 'image/webp',
+  '.avif': 'image/avif',
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.mp4': 'video/mp4',
   '.webm': 'video/webm',
   '.mov': 'video/quicktime',
   '.woff': 'font/woff',
-  '.woff2': 'font/woff2'
+  '.woff2': 'font/woff2',
+  '.ttf': 'font/ttf',
+  '.eot': 'application/vnd.ms-fontobject',
+  '.txt': 'text/plain; charset=utf-8',
+  '.xml': 'application/xml; charset=utf-8',
+  '.pdf': 'application/pdf'
 };
+
+// ============================================================
+// 阿里云 OSS 配置管理与原生直传引擎 (零外部依赖，跨平台支持)
+// 优先级: SOP 自定义配置 > 系统环境变量 > 本机 ~/.ossutilconfig
+// ============================================================
+
+function normalizeEndpoint(ep) {
+  return String(ep || '').trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+}
+
+function normalizeBucket(bucket) {
+  return String(bucket || '').trim().replace(/^oss:\/\//i, '').replace(/^\/+|\/+$/g, '');
+}
+
+function normalizeBaseUrl(url) {
+  return String(url || '').trim().replace(/\/+$/, '');
+}
+
+function readCustomOssConfig() {
+  try {
+    if (!fs.existsSync(OSS_CONFIG_PATH)) return {};
+    const raw = fs.readFileSync(OSS_CONFIG_PATH, 'utf-8');
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (e) {
+    console.error('读取 .oss-config.json 失败:', e.message);
+    return {};
+  }
+}
+
+function readSystemOssConfig() {
+  // 1. 优先读取环境变量
+  const envAk = (process.env.OSS_ACCESS_KEY_ID || '').trim();
+  const envSk = (process.env.OSS_ACCESS_KEY_SECRET || '').trim();
+  const envEp = normalizeEndpoint(process.env.OSS_ENDPOINT || '');
+  if (envAk && envSk) {
+    return {
+      source: 'env',
+      accessKeyId: envAk,
+      accessKeySecret: envSk,
+      endpoint: envEp
+    };
+  }
+
+  // 2. 自动解析本机 ~/.ossutilconfig
+  try {
+    const cfgPath = path.join(os.homedir(), '.ossutilconfig');
+    if (fs.existsSync(cfgPath)) {
+      const raw = fs.readFileSync(cfgPath, 'utf-8');
+      const kv = {};
+      for (const line of raw.split(/\r?\n/)) {
+        const m = line.match(/^\s*([a-zA-Z0-9_]+)\s*=\s*(.+?)\s*$/);
+        if (m) kv[m[1]] = m[2];
+      }
+      if (kv.accessKeyID && kv.accessKeySecret) {
+        return {
+          source: 'ossutilconfig',
+          accessKeyId: kv.accessKeyID.trim(),
+          accessKeySecret: kv.accessKeySecret.trim(),
+          endpoint: normalizeEndpoint(kv.endpoint || '')
+        };
+      }
+    }
+  } catch (e) {
+    console.error('读取 ~/.ossutilconfig 失败:', e.message);
+  }
+
+  return { source: 'none', accessKeyId: '', accessKeySecret: '', endpoint: '' };
+}
+
+function resolveOssConfig(override = null) {
+  const custom = override ? { ...readCustomOssConfig(), ...override } : readCustomOssConfig();
+  const system = readSystemOssConfig();
+
+  const customAk = String(custom.accessKeyId || '').trim();
+  const customSk = String(custom.accessKeySecret || '').trim();
+  const hasCustomCredentials = Boolean(customAk && customSk);
+  const hasSystemCredentials = Boolean(system.accessKeyId && system.accessKeySecret);
+
+  let source = 'none';
+  let accessKeyId = '';
+  let accessKeySecret = '';
+
+  if (hasCustomCredentials) {
+    source = 'custom';
+    accessKeyId = customAk;
+    accessKeySecret = customSk;
+  } else if (hasSystemCredentials) {
+    source = system.source;
+    accessKeyId = system.accessKeyId;
+    accessKeySecret = system.accessKeySecret;
+  }
+
+  const mediaBucket = normalizeBucket(custom.mediaBucket) || DEFAULT_OSS_SETTINGS.mediaBucket;
+  const mediaEndpoint =
+    normalizeEndpoint(custom.mediaEndpoint) ||
+    (!hasCustomCredentials && system.endpoint ? system.endpoint : '') ||
+    DEFAULT_OSS_SETTINGS.mediaEndpoint;
+  const mediaBaseUrl = normalizeBaseUrl(custom.mediaBaseUrl) || DEFAULT_OSS_SETTINGS.mediaBaseUrl;
+
+  const deployBucket = normalizeBucket(custom.deployBucket) || DEFAULT_OSS_SETTINGS.deployBucket;
+  const deployEndpoint = normalizeEndpoint(custom.deployEndpoint) || DEFAULT_OSS_SETTINGS.deployEndpoint;
+
+  return {
+    accessKeyId,
+    accessKeySecret,
+    source,
+    hasCustomCredentials,
+    hasSystemCredentials,
+    systemSource: system.source,
+    mediaBucket,
+    mediaEndpoint,
+    mediaBaseUrl,
+    deployBucket,
+    deployEndpoint,
+    customRaw: custom
+  };
+}
+
+function maskKey(val) {
+  const s = String(val || '');
+  if (!s) return '';
+  if (s.length <= 8) return '****';
+  return `${s.slice(0, 4)}****${s.slice(-4)}`;
+}
+
+function getPublicOssConfigSummary() {
+  const resolved = resolveOssConfig();
+  const custom = resolved.customRaw || {};
+  return {
+    source: resolved.source,
+    configured: resolved.source !== 'none',
+    hasCustomCredentials: resolved.hasCustomCredentials,
+    hasSystemCredentials: resolved.hasSystemCredentials,
+    systemSource: resolved.systemSource,
+    effectiveAccessKeyIdMasked: maskKey(resolved.accessKeyId),
+    custom: {
+      accessKeyId: custom.accessKeyId || '',
+      hasAccessKeySecret: Boolean(custom.accessKeySecret),
+      accessKeySecretMasked: custom.accessKeySecret ? maskKey(custom.accessKeySecret) : '',
+      mediaBucket: custom.mediaBucket || '',
+      mediaEndpoint: custom.mediaEndpoint || '',
+      mediaBaseUrl: custom.mediaBaseUrl || '',
+      deployBucket: custom.deployBucket || '',
+      deployEndpoint: custom.deployEndpoint || ''
+    },
+    effective: {
+      mediaBucket: resolved.mediaBucket,
+      mediaEndpoint: resolved.mediaEndpoint,
+      mediaBaseUrl: resolved.mediaBaseUrl,
+      deployBucket: resolved.deployBucket,
+      deployEndpoint: resolved.deployEndpoint
+    },
+    defaults: DEFAULT_OSS_SETTINGS
+  };
+}
+
+function saveCustomOssConfig(payload) {
+  if (payload && payload.clear) {
+    if (fs.existsSync(OSS_CONFIG_PATH)) {
+      fs.unlinkSync(OSS_CONFIG_PATH);
+    }
+    return getPublicOssConfigSummary();
+  }
+
+  const prev = readCustomOssConfig();
+  const nextAk = payload.accessKeyId !== undefined ? String(payload.accessKeyId).trim() : (prev.accessKeyId || '');
+  let nextSk = prev.accessKeySecret || '';
+
+  if (payload.accessKeySecret !== undefined) {
+    const incomingSk = String(payload.accessKeySecret).trim();
+    if (incomingSk) {
+      nextSk = incomingSk;
+    } else if (!nextAk) {
+      // 用户主动清空了 AccessKey ID 时，同步清空 Secret 以回退系统默认
+      nextSk = '';
+    }
+  }
+
+  if ((nextAk && !nextSk) || (!nextAk && nextSk)) {
+    throw new Error('AccessKey ID 与 AccessKey Secret 需同时填写，或同时留空以使用系统默认配置');
+  }
+
+  const next = {
+    accessKeyId: nextAk,
+    accessKeySecret: nextSk,
+    mediaBucket: normalizeBucket(payload.mediaBucket !== undefined ? payload.mediaBucket : prev.mediaBucket),
+    mediaEndpoint: normalizeEndpoint(payload.mediaEndpoint !== undefined ? payload.mediaEndpoint : prev.mediaEndpoint),
+    mediaBaseUrl: normalizeBaseUrl(payload.mediaBaseUrl !== undefined ? payload.mediaBaseUrl : prev.mediaBaseUrl),
+    deployBucket: normalizeBucket(payload.deployBucket !== undefined ? payload.deployBucket : prev.deployBucket),
+    deployEndpoint: normalizeEndpoint(payload.deployEndpoint !== undefined ? payload.deployEndpoint : prev.deployEndpoint)
+  };
+
+  // 若全部字段为空，直接删除配置文件保持整洁
+  const hasAnyValue = Object.values(next).some(Boolean);
+  if (!hasAnyValue) {
+    if (fs.existsSync(OSS_CONFIG_PATH)) {
+      fs.unlinkSync(OSS_CONFIG_PATH);
+    }
+  } else {
+    fs.writeFileSync(OSS_CONFIG_PATH, JSON.stringify(next, null, 2), { encoding: 'utf-8', mode: 0o600 });
+  }
+
+  return getPublicOssConfigSummary();
+}
+
+function encodeOssKey(objectKey) {
+  return String(objectKey || '')
+    .replace(/^\/+/, '')
+    .split('/')
+    .map(seg => encodeURIComponent(seg))
+    .join('/');
+}
+
+function signOssHeaders(method, bucket, objectKey, ak, sk, headers = {}) {
+  const date = new Date().toUTCString();
+  const contentType = headers['Content-Type'] || '';
+  const contentMd5 = headers['Content-MD5'] || '';
+  const cleanKey = String(objectKey || '').replace(/^\/+/, '');
+  const canonicalResource = `/${bucket}/${cleanKey}`;
+  const strToSign = `${method}\n${contentMd5}\n${contentType}\n${date}\n${canonicalResource}`;
+  const signature = crypto.createHmac('sha1', sk).update(strToSign).digest('base64');
+
+  return {
+    ...headers,
+    Date: date,
+    Authorization: `OSS ${ak}:${signature}`
+  };
+}
+
+function parseOssErrorXml(xmlText, status) {
+  const codeMatch = xmlText.match(/<Code>([^<]+)<\/Code>/);
+  const msgMatch = xmlText.match(/<Message>([^<]+)<\/Message>/);
+  if (codeMatch || msgMatch) {
+    return `[HTTP ${status}] ${codeMatch ? codeMatch[1] : ''}: ${msgMatch ? msgMatch[1] : ''}`.trim();
+  }
+  return `HTTP ${status}: ${xmlText.slice(0, 200)}`;
+}
+
+async function ossHeadObject({ bucket, endpoint, objectKey, ak, sk }) {
+  const cleanKey = String(objectKey || '').replace(/^\/+/, '');
+  const headers = signOssHeaders('HEAD', bucket, cleanKey, ak, sk);
+  const url = `https://${bucket}.${endpoint}/${encodeOssKey(cleanKey)}`;
+  const res = await fetch(url, { method: 'HEAD', headers });
+  if (res.status === 404) {
+    return { exists: false, etag: '' };
+  }
+  if (!res.ok) {
+    throw new Error(`HEAD ${cleanKey} 失败 (HTTP ${res.status})`);
+  }
+  const etag = (res.headers.get('etag') || '').replace(/^"|"$/g, '').toUpperCase();
+  return { exists: true, etag };
+}
+
+async function ossPutBuffer({ bucket, endpoint, objectKey, buffer, contentType, ak, sk }) {
+  const cleanKey = String(objectKey || '').replace(/^\/+/, '');
+  const headers = signOssHeaders('PUT', bucket, cleanKey, ak, sk, {
+    'Content-Type': contentType || 'application/octet-stream'
+  });
+  const url = `https://${bucket}.${endpoint}/${encodeOssKey(cleanKey)}`;
+  const res = await fetch(url, {
+    method: 'PUT',
+    headers,
+    body: buffer
+  });
+  if (!res.ok) {
+    const errBody = await res.text();
+    throw new Error(`上传 ${cleanKey} 失败: ${parseOssErrorXml(errBody, res.status)}`);
+  }
+  return { etag: (res.headers.get('etag') || '').replace(/^"|"$/g, '').toUpperCase() };
+}
+
+async function ossTestBucket({ bucket, endpoint, ak, sk }) {
+  try {
+    const headers = signOssHeaders('GET', bucket, '', ak, sk);
+    const url = `https://${bucket}.${endpoint}/?max-keys=1`;
+    const res = await fetch(url, { method: 'GET', headers });
+    if (res.ok) {
+      return { ok: true, status: res.status, bucket, endpoint, message: '连接成功' };
+    }
+    const errText = await res.text();
+    return { ok: false, status: res.status, bucket, endpoint, message: parseOssErrorXml(errText, res.status) };
+  } catch (err) {
+    return { ok: false, status: 0, bucket, endpoint, message: err.message };
+  }
+}
+
+async function runWithConcurrency(items, concurrency, worker) {
+  const results = new Array(items.length);
+  let idx = 0;
+  async function next() {
+    while (idx < items.length) {
+      const current = idx++;
+      results[current] = await worker(items[current], current);
+    }
+  }
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, () => next());
+  await Promise.all(workers);
+  return results;
+}
+
+// 严格对齐 deploy-oss.sh 的静态站点排除规则
+function shouldExcludeDeployPath(relPosixPath, name) {
+  if (name === '.DS_Store' || name === 'pom.xml') return true;
+  if (name.startsWith('.git') || name.startsWith('.idea')) return true;
+  if (name.endsWith('.sh')) return true;
+  if (/^webpack/i.test(name) || /^package.*\.json$/i.test(name)) return true;
+
+  const topSegment = relPosixPath.split('/')[0];
+  const excludedPrefixes = ['target', 'src', 'deploy', 'documents', 'scripts', 'node_modules', 'key'];
+  if (excludedPrefixes.some(p => topSegment === p || topSegment.startsWith(p))) {
+    return true;
+  }
+  return false;
+}
+
+function collectDeployFiles(rootDir) {
+  const results = [];
+  function walk(dir, relPrefix) {
+    const entries = fs.readdirSync(dir, { withFileTypes: true });
+    for (const entry of entries) {
+      const relPosix = relPrefix ? `${relPrefix}/${entry.name}` : entry.name;
+      if (shouldExcludeDeployPath(relPosix, entry.name)) continue;
+      const fullPath = path.join(dir, entry.name);
+      if (entry.isDirectory()) {
+        walk(fullPath, relPosix);
+      } else if (entry.isFile()) {
+        results.push({ absPath: fullPath, relKey: relPosix });
+      }
+    }
+  }
+  walk(rootDir, '');
+  results.sort((a, b) => a.relKey.localeCompare(b.relKey));
+  return results;
+}
 
 // 创建原生 HTTP 服务
 const server = http.createServer((req, res) => {
@@ -590,12 +938,100 @@ const server = http.createServer((req, res) => {
         const products = getProducts();
         const categories = getCategories();
         const version = getCurrentVersion();
+        const ossConfig = getPublicOssConfigSummary();
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ products, categories, version }));
+        res.end(JSON.stringify({ products, categories, version, ossConfig }));
       } catch (err) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
       }
+      return;
+    }
+
+    // 1.1 GET /api/oss-config
+    if (pathname === '/api/oss-config' && method === 'GET') {
+      try {
+        res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ success: true, config: getPublicOssConfigSummary() }));
+      } catch (err) {
+        res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+        res.end(JSON.stringify({ error: err.message }));
+      }
+      return;
+    }
+
+    // 1.2 POST /api/oss-config (保存或清空自定义 OSS 配置)
+    if (pathname === '/api/oss-config' && method === 'POST') {
+      let body = '';
+      req.on('data', chunk => { body += chunk; });
+      req.on('end', () => {
+        try {
+          const payload = body ? JSON.parse(body) : {};
+          const summary = saveCustomOssConfig(payload);
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ success: true, config: summary }));
+        } catch (err) {
+          res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: err.message }));
+        }
+      });
+      return;
+    }
+
+    // 1.3 POST /api/oss-config/test (测试当前生效或临时传入参数的连通性)
+    if (pathname === '/api/oss-config/test' && method === 'POST') {
+      let body = '';
+      req.on('data', chunk => { body += chunk; });
+      req.on('end', async () => {
+        try {
+          const payload = body ? JSON.parse(body) : {};
+          const override = {};
+          if (payload.accessKeyId !== undefined) override.accessKeyId = payload.accessKeyId;
+          if (payload.accessKeySecret !== undefined && String(payload.accessKeySecret).trim()) {
+            override.accessKeySecret = payload.accessKeySecret;
+          }
+          if (payload.mediaBucket !== undefined) override.mediaBucket = payload.mediaBucket;
+          if (payload.mediaEndpoint !== undefined) override.mediaEndpoint = payload.mediaEndpoint;
+          if (payload.mediaBaseUrl !== undefined) override.mediaBaseUrl = payload.mediaBaseUrl;
+          if (payload.deployBucket !== undefined) override.deployBucket = payload.deployBucket;
+          if (payload.deployEndpoint !== undefined) override.deployEndpoint = payload.deployEndpoint;
+
+          const cfg = resolveOssConfig(Object.keys(override).length ? override : null);
+          if (!cfg.accessKeyId || !cfg.accessKeySecret) {
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({
+              error: '未检测到可用的阿里云 AccessKey ID / Secret（未填自定义参数，且系统未配置 ~/.ossutilconfig 或环境变量）'
+            }));
+            return;
+          }
+
+          const [media, deploy] = await Promise.all([
+            ossTestBucket({
+              bucket: cfg.mediaBucket,
+              endpoint: cfg.mediaEndpoint,
+              ak: cfg.accessKeyId,
+              sk: cfg.accessKeySecret
+            }),
+            ossTestBucket({
+              bucket: cfg.deployBucket,
+              endpoint: cfg.deployEndpoint,
+              ak: cfg.accessKeyId,
+              sk: cfg.accessKeySecret
+            })
+          ]);
+
+          res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({
+            success: media.ok && deploy.ok,
+            source: cfg.source,
+            media,
+            deploy
+          }));
+        } catch (err) {
+          res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+          res.end(JSON.stringify({ error: err.message }));
+        }
+      });
       return;
     }
 
@@ -649,14 +1085,92 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // 5. POST /api/deploy (执行 deploy-oss.sh 流式返回)
+    // 5. POST /api/deploy (优先原生 OSS 增量直传，无凭证时回退 deploy-oss.sh，流式返回日志)
     if (pathname === '/api/deploy' && method === 'POST') {
       res.writeHead(200, {
         'Content-Type': 'text/plain; charset=utf-8',
         'Transfer-Encoding': 'chunked'
       });
 
-      res.write(`[INFO] 正在触发 deploy-oss.sh 同步至阿里云 OSS...\n`);
+      const ossCfg = resolveOssConfig();
+      if (ossCfg.accessKeyId && ossCfg.accessKeySecret) {
+        (async () => {
+          const startedAt = Date.now();
+          const sourceLabel =
+            ossCfg.source === 'custom'
+              ? 'SOP 自定义配置'
+              : ossCfg.source === 'env'
+                ? '系统环境变量'
+                : '本机 ~/.ossutilconfig';
+
+          try {
+            res.write(`[INFO] 凭证来源: ${sourceLabel} (AK: ${maskKey(ossCfg.accessKeyId)})\n`);
+            res.write(`[INFO] 目标 Bucket: oss://${ossCfg.deployBucket}/ (${ossCfg.deployEndpoint})\n`);
+            res.write(`[INFO] 正在扫描本地静态站点文件...\n`);
+
+            const files = collectDeployFiles(ROOT_DIR);
+            res.write(`[INFO] 共扫描到 ${files.length} 个可发布文件，开始增量比对 (ETag/MD5)...\n\n`);
+
+            let uploaded = 0;
+            let skipped = 0;
+            let failed = 0;
+
+            await runWithConcurrency(files, 6, async item => {
+              try {
+                const buffer = fs.readFileSync(item.absPath);
+                const localMd5 = crypto.createHash('md5').update(buffer).digest('hex').toUpperCase();
+                const remote = await ossHeadObject({
+                  bucket: ossCfg.deployBucket,
+                  endpoint: ossCfg.deployEndpoint,
+                  objectKey: item.relKey,
+                  ak: ossCfg.accessKeyId,
+                  sk: ossCfg.accessKeySecret
+                });
+
+                if (remote.exists && remote.etag === localMd5) {
+                  skipped++;
+                  return;
+                }
+
+                const ext = path.extname(item.absPath).toLowerCase();
+                const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+                await ossPutBuffer({
+                  bucket: ossCfg.deployBucket,
+                  endpoint: ossCfg.deployEndpoint,
+                  objectKey: item.relKey,
+                  buffer,
+                  contentType,
+                  ak: ossCfg.accessKeyId,
+                  sk: ossCfg.accessKeySecret
+                });
+                uploaded++;
+                res.write(`[上传] ${item.relKey} (${(buffer.length / 1024).toFixed(1)} KB)\n`);
+              } catch (fileErr) {
+                failed++;
+                res.write(`[失败] ${item.relKey} -> ${fileErr.message}\n`);
+              }
+            });
+
+            const elapsed = ((Date.now() - startedAt) / 1000).toFixed(1);
+            res.write(`\n==========================================\n`);
+            res.write(`[INFO] 增量同步结束 (耗时 ${elapsed}s): 上传 ${uploaded} 个，跳过未变更 ${skipped} 个，失败 ${failed} 个\n`);
+            if (failed === 0) {
+              res.write(`🎉 同步成功！线上站点已更新生效。\n`);
+              res.write(`🌐 线上站点: https://deawoo.tgripon.com/index.html\n`);
+            } else {
+              res.write(`⚠️ 部分文件上传失败，请检查右上角「⚙️ OSS 配置」中的密钥与权限。\n`);
+            }
+          } catch (err) {
+            res.write(`\n[ERROR] 原生 OSS 部署异常: ${err.message}\n`);
+          } finally {
+            res.end();
+          }
+        })();
+        return;
+      }
+
+      // 无解析凭证时回退原有 deploy-oss.sh
+      res.write(`[INFO] 未检测到 SOP 或系统 OSS 密钥，尝试回退执行 deploy-oss.sh...\n`);
       const child = spawn('bash', [DEPLOY_SCRIPT_PATH], { cwd: ROOT_DIR });
 
       child.stdout.on('data', data => {
@@ -672,13 +1186,14 @@ const server = http.createServer((req, res) => {
         if (code === 0) {
           res.write(`🎉 同步成功！线上站点已更新生效。\n`);
         } else {
-          res.write(`⚠️ 同步退出码异常，请检查 ossutil 配置。\n`);
+          res.write(`⚠️ 同步失败。请点击页面右上角「⚙️ OSS 配置」填写阿里云 AccessKey ID 与 Secret。\n`);
         }
         res.end();
       });
 
       child.on('error', err => {
         res.write(`\n[ERROR] 脚本执行启动失败: ${err.message}\n`);
+        res.write(`💡 提示: 请点击页面右上角「⚙️ OSS 配置」填写阿里云 AccessKey ID 与 Secret，无需安装 ossutil。\n`);
         res.end();
       });
       return;
@@ -714,11 +1229,12 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // 7. POST /api/upload-complete (调用 ossutil 批量推送至 oss://tgripon，保序返回 URL 列表)
+    // 7. POST /api/upload-complete (优先原生 OSS 并发直传，无凭证时回退 ossutil，保序返回 URL 列表)
     if (pathname === '/api/upload-complete' && method === 'POST') {
       let body = '';
       req.on('data', chunk => { body += chunk; });
-      req.on('end', () => {
+      req.on('end', async () => {
+        let batchDir = '';
         try {
           const { batchId, targetDir } = JSON.parse(body);
           if (!batchId || !targetDir) {
@@ -728,7 +1244,7 @@ const server = http.createServer((req, res) => {
           }
 
           const cleanDir = targetDir.replace(/^\/+|\/+$/g, '');
-          const batchDir = path.join(UPLOAD_TEMP_DIR, batchId);
+          batchDir = path.join(UPLOAD_TEMP_DIR, batchId);
 
           if (!fs.existsSync(batchDir)) {
             res.writeHead(404, { 'Content-Type': 'application/json; charset=utf-8' });
@@ -743,33 +1259,81 @@ const server = http.createServer((req, res) => {
             return;
           }
 
-          // 执行 ossutil cp -r -u <batchDir>/ oss://tgripon/<cleanDir>/
-          const ossTarget = `${OSS_MEDIA_BUCKET}/${cleanDir}/`;
+          // 自然数值保序排序: 00_cover, 01, 02 ... 10 ... 20
+          files.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+
+          const ossCfg = resolveOssConfig();
+
+          // 优先使用原生 Node.js OSS 直传（支持 SOP 自定义配置 / 环境变量 / ~/.ossutilconfig）
+          if (ossCfg.accessKeyId && ossCfg.accessKeySecret) {
+            try {
+              await runWithConcurrency(files, 5, async filename => {
+                const filePath = path.join(batchDir, filename);
+                const buffer = fs.readFileSync(filePath);
+                const ext = path.extname(filename).toLowerCase();
+                const contentType = MIME_TYPES[ext] || 'application/octet-stream';
+                const objectKey = `${cleanDir}/${filename}`;
+                await ossPutBuffer({
+                  bucket: ossCfg.mediaBucket,
+                  endpoint: ossCfg.mediaEndpoint,
+                  objectKey,
+                  buffer,
+                  contentType,
+                  ak: ossCfg.accessKeyId,
+                  sk: ossCfg.accessKeySecret
+                });
+              });
+
+              fs.rmSync(batchDir, { recursive: true, force: true });
+              const urls = files.map(f => `${ossCfg.mediaBaseUrl}/${cleanDir}/${f}`);
+
+              res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({
+                success: true,
+                source: ossCfg.source,
+                targetDir: cleanDir,
+                count: urls.length,
+                urls,
+                files
+              }));
+            } catch (uploadErr) {
+              fs.rmSync(batchDir, { recursive: true, force: true });
+              res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
+              res.end(JSON.stringify({
+                error: '阿里云 OSS 上传失败: ' + uploadErr.message
+              }));
+            }
+            return;
+          }
+
+          // 无可用凭证时，回退尝试调用本机 ossutil
+          const ossBin = fs.existsSync(OSSUTIL_BIN) ? OSSUTIL_BIN : 'ossutil';
+          const ossTarget = `oss://${ossCfg.mediaBucket}/${cleanDir}/`;
           const args = ['cp', '-r', '-u', `${batchDir}/`, ossTarget];
-          const child = spawn(OSSUTIL_BIN, args);
+          const child = spawn(ossBin, args);
 
           let outputLog = '';
           child.stdout.on('data', d => { outputLog += d; });
           child.stderr.on('data', d => { outputLog += d; });
 
           child.on('close', code => {
-            // 清理本地临时批次文件
             fs.rmSync(batchDir, { recursive: true, force: true });
 
             if (code !== 0) {
               res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-              res.end(JSON.stringify({ error: 'ossutil 上传执行失败', detail: outputLog }));
+              res.end(JSON.stringify({
+                error: '未配置阿里云 OSS 参数且 ossutil 执行失败，请点击右上角「⚙️ OSS 配置」填写密钥',
+                detail: outputLog
+              }));
               return;
             }
 
-            // 自然数值保序排序: 00_cover, 01, 02 ... 10 ... 20
-            files.sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
-
-            const urls = files.map(f => `${OSS_MEDIA_BASE_URL}/${cleanDir}/${f}`);
+            const urls = files.map(f => `${ossCfg.mediaBaseUrl}/${cleanDir}/${f}`);
 
             res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
             res.end(JSON.stringify({
               success: true,
+              source: 'ossutil-cli',
               targetDir: cleanDir,
               count: urls.length,
               urls,
@@ -777,13 +1341,18 @@ const server = http.createServer((req, res) => {
             }));
           });
 
-          child.on('error', err => {
+          child.on('error', () => {
             fs.rmSync(batchDir, { recursive: true, force: true });
-            res.writeHead(500, { 'Content-Type': 'application/json; charset=utf-8' });
-            res.end(JSON.stringify({ error: '启动 ossutil 异常: ' + err.message }));
+            res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
+            res.end(JSON.stringify({
+              error: '未检测到 OSS 密钥配置（系统无 ~/.ossutilconfig 且未安装 ossutil），请点击右上角「⚙️ OSS 配置」填写阿里云 AccessKey ID 与 Secret'
+            }));
           });
 
         } catch (err) {
+          if (batchDir && fs.existsSync(batchDir)) {
+            fs.rmSync(batchDir, { recursive: true, force: true });
+          }
           res.writeHead(400, { 'Content-Type': 'application/json; charset=utf-8' });
           res.end(JSON.stringify({ error: err.message }));
         }

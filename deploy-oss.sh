@@ -4,13 +4,13 @@ set -e
 # DAEWOO Website 阿里云 OSS 静态网页同步脚本
 # 线上访问地址: https://deawoo.tgripon.com/index.html
 
-OSSUTIL_BIN="/Users/sin/bin/ossutil"
+OSSUTIL_BIN="$(command -v ossutil || echo "/Users/sin/bin/ossutil")"
 BUCKET="oss://daewoo"
 ENDPOINT="oss-cn-beijing.aliyuncs.com"
 PROJECT_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 if [ ! -x "$OSSUTIL_BIN" ]; then
-    echo "错误: 未找到 ossutil 工具，请检查路径: $OSSUTIL_BIN"
+    echo "错误: 未找到 ossutil 工具，请检查 PATH 或路径: $OSSUTIL_BIN"
     exit 1
 fi
 
