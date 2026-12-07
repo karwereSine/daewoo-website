@@ -3,6 +3,7 @@
 // 原生 Node.js 实现，零外部依赖，严格遵循 PRODUCT_UPDATE_WORKFLOW.md
 
 const http = require('http');
+const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const os = require('os');
@@ -816,49 +817,144 @@ function parseOssErrorXml(xmlText, status) {
   return `HTTP ${status}: ${xmlText.slice(0, 200)}`;
 }
 
+const OSS_RETRYABLE_CODES = new Set([
+  'ECONNRESET',
+  'ETIMEDOUT',
+  'EPIPE',
+  'EAI_AGAIN',
+  'ECONNABORTED',
+  'ESOCKETTIMEDOUT',
+  'ERR_SOCKET_CLOSED'
+]);
+
+function isRetryableNetworkError(err) {
+  if (!err) return false;
+  if (err.code && OSS_RETRYABLE_CODES.has(err.code)) return true;
+  const msg = String(err.message || '').toLowerCase();
+  return msg.includes('socket hang up') || msg.includes('timed out') || msg.includes('econnreset');
+}
+
+function ossHttpsOnce({ method, hostname, reqPath, headers, body, timeoutMs = 120000 }) {
+  return new Promise((resolve, reject) => {
+    const reqHeaders = {
+      ...headers,
+      Connection: 'close'
+    };
+    if (body) {
+      reqHeaders['Content-Length'] = Buffer.byteLength(body);
+    }
+
+    const req = https.request(
+      {
+        hostname,
+        port: 443,
+        path: reqPath,
+        method,
+        headers: reqHeaders,
+        agent: false
+      },
+      res => {
+        const chunks = [];
+        res.on('data', chunk => chunks.push(chunk));
+        res.on('end', () => {
+          const text = Buffer.concat(chunks).toString('utf-8');
+          resolve({
+            status: res.statusCode || 0,
+            ok: (res.statusCode || 0) >= 200 && (res.statusCode || 0) < 300,
+            headers: res.headers || {},
+            text
+          });
+        });
+      }
+    );
+
+    req.setTimeout(timeoutMs, () => {
+      const err = new Error(`OSS 请求超时 (${Math.round(timeoutMs / 1000)}s)`);
+      err.code = 'ETIMEDOUT';
+      req.destroy(err);
+    });
+
+    req.on('error', err => {
+      reject(err);
+    });
+
+    if (body) {
+      req.write(body);
+    }
+    req.end();
+  });
+}
+
+async function ossSignedRequest({ method, bucket, endpoint, objectKey = '', query = '', extraHeaders = {}, body = null, ak, sk, maxRetries = 2 }) {
+  const cleanKey = String(objectKey || '').replace(/^\/+/, '');
+  const hostname = `${bucket}.${endpoint}`;
+  const reqPath = `/${encodeOssKey(cleanKey)}${query}`;
+
+  let lastErr;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const headers = signOssHeaders(method, bucket, cleanKey, ak, sk, extraHeaders);
+      return await ossHttpsOnce({ method, hostname, reqPath, headers, body });
+    } catch (err) {
+      lastErr = err;
+      if (attempt < maxRetries && isRetryableNetworkError(err)) {
+        const delayMs = attempt === 0 ? 300 : 800;
+        await new Promise(r => setTimeout(r, delayMs));
+        continue;
+      }
+      const codeTag = err.code ? `[${err.code}] ` : '';
+      throw new Error(`${codeTag}${err.message}`);
+    }
+  }
+  throw lastErr;
+}
+
 async function ossHeadObject({ bucket, endpoint, objectKey, ak, sk }) {
   const cleanKey = String(objectKey || '').replace(/^\/+/, '');
-  const headers = signOssHeaders('HEAD', bucket, cleanKey, ak, sk);
-  const url = `https://${bucket}.${endpoint}/${encodeOssKey(cleanKey)}`;
-  const res = await fetch(url, { method: 'HEAD', headers });
+  const res = await ossSignedRequest({ method: 'HEAD', bucket, endpoint, objectKey: cleanKey, ak, sk });
   if (res.status === 404) {
     return { exists: false, etag: '' };
   }
   if (!res.ok) {
     throw new Error(`HEAD ${cleanKey} 失败 (HTTP ${res.status})`);
   }
-  const etag = (res.headers.get('etag') || '').replace(/^"|"$/g, '').toUpperCase();
+  const etag = String(res.headers.etag || '').replace(/^"|"$/g, '').toUpperCase();
   return { exists: true, etag };
 }
 
 async function ossPutBuffer({ bucket, endpoint, objectKey, buffer, contentType, ak, sk }) {
   const cleanKey = String(objectKey || '').replace(/^\/+/, '');
-  const headers = signOssHeaders('PUT', bucket, cleanKey, ak, sk, {
-    'Content-Type': contentType || 'application/octet-stream'
-  });
-  const url = `https://${bucket}.${endpoint}/${encodeOssKey(cleanKey)}`;
-  const res = await fetch(url, {
+  const res = await ossSignedRequest({
     method: 'PUT',
-    headers,
-    body: buffer
+    bucket,
+    endpoint,
+    objectKey: cleanKey,
+    extraHeaders: { 'Content-Type': contentType || 'application/octet-stream' },
+    body: buffer,
+    ak,
+    sk
   });
   if (!res.ok) {
-    const errBody = await res.text();
-    throw new Error(`上传 ${cleanKey} 失败: ${parseOssErrorXml(errBody, res.status)}`);
+    throw new Error(`上传 ${cleanKey} 失败: ${parseOssErrorXml(res.text, res.status)}`);
   }
-  return { etag: (res.headers.get('etag') || '').replace(/^"|"$/g, '').toUpperCase() };
+  return { etag: String(res.headers.etag || '').replace(/^"|"$/g, '').toUpperCase() };
 }
 
 async function ossTestBucket({ bucket, endpoint, ak, sk }) {
   try {
-    const headers = signOssHeaders('GET', bucket, '', ak, sk);
-    const url = `https://${bucket}.${endpoint}/?max-keys=1`;
-    const res = await fetch(url, { method: 'GET', headers });
+    const res = await ossSignedRequest({
+      method: 'GET',
+      bucket,
+      endpoint,
+      objectKey: '',
+      query: '?max-keys=1',
+      ak,
+      sk
+    });
     if (res.ok) {
       return { ok: true, status: res.status, bucket, endpoint, message: '连接成功' };
     }
-    const errText = await res.text();
-    return { ok: false, status: res.status, bucket, endpoint, message: parseOssErrorXml(errText, res.status) };
+    return { ok: false, status: res.status, bucket, endpoint, message: parseOssErrorXml(res.text, res.status) };
   } catch (err) {
     return { ok: false, status: 0, bucket, endpoint, message: err.message };
   }
