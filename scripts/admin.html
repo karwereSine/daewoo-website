@@ -1082,6 +1082,12 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
         if (data.ossConfig) {
           renderOssStatusUI(data.ossConfig);
         }
+        if (data.defaultDownloadDir) {
+          const localDirInput = document.getElementById("download-target-dir");
+          if (localDirInput && (!localDirInput.value || localDirInput.value === "/Users/sin/Desktop/Deawoo/products_media/")) {
+            localDirInput.value = data.defaultDownloadDir;
+          }
+        }
       } catch (err) {
         showToast(t("toast.connectError"), "error");
       }
@@ -1173,8 +1179,9 @@ https://oss.tgripon.com/product-web/Vacuum_Cleaner_L11/02.jpg" data-i18n-placeho
 
       // 联动建议本地下载目录
       const localDirInput = document.getElementById("download-target-dir");
-      if (rawModel && (localDirInput.value === "/Users/sin/Desktop/Deawoo/products_media/" || localDirInput.dataset.autoFilled === "true")) {
-        localDirInput.value = `/Users/sin/Desktop/Deawoo/products_media/${rawModel}`;
+      const baseDownloadDir = appState.defaultDownloadDir || "/Users/sin/Desktop/Deawoo/products_media/";
+      if (rawModel && (localDirInput.value === baseDownloadDir || localDirInput.value === "/Users/sin/Desktop/Deawoo/products_media/" || localDirInput.dataset.autoFilled === "true")) {
+        localDirInput.value = `${baseDownloadDir}${rawModel}`;
         localDirInput.dataset.autoFilled = "true";
       }
     }

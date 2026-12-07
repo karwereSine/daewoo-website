@@ -939,8 +939,12 @@ const server = http.createServer((req, res) => {
         const categories = getCategories();
         const version = getCurrentVersion();
         const ossConfig = getPublicOssConfigSummary();
+        const defaultDownloadDir =
+          process.platform === 'darwin' && fs.existsSync('/Users/sin/Desktop/Deawoo')
+            ? '/Users/sin/Desktop/Deawoo/products_media/'
+            : path.join(os.homedir(), 'Desktop', 'products_media') + path.sep;
         res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
-        res.end(JSON.stringify({ products, categories, version, ossConfig }));
+        res.end(JSON.stringify({ products, categories, version, ossConfig, platform: process.platform, defaultDownloadDir }));
       } catch (err) {
         res.writeHead(500, { 'Content-Type': 'application/json' });
         res.end(JSON.stringify({ error: err.message }));
@@ -1438,7 +1442,7 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // 9. POST /api/open-folder (在 macOS 访达中打开目录)
+    // 9. POST /api/open-folder (打开本地目录：Mac 原样用 open，Windows 用 explorer)
     if (pathname === '/api/open-folder' && method === 'POST') {
       let body = '';
       req.on('data', chunk => { body += chunk; });
@@ -1450,7 +1454,11 @@ const server = http.createServer((req, res) => {
             res.end(JSON.stringify({ error: '目录不存在' }));
             return;
           }
-          spawn('open', [dir]);
+          if (process.platform === 'win32') {
+            spawn('explorer', [path.resolve(dir)]);
+          } else {
+            spawn('open', [dir]);
+          }
           res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
           res.end(JSON.stringify({ success: true }));
         } catch (err) {
@@ -1461,7 +1469,7 @@ const server = http.createServer((req, res) => {
       return;
     }
 
-    // 10. POST /api/choose-directory (调用 macOS 原生访达弹窗选择本地目录)
+    // 10. POST /api/choose-directory (选择本地目录：Mac 原样用 osascript，Windows 用 PowerShell FolderBrowserDialog)
     if (pathname === '/api/choose-directory' && method === 'POST') {
       const lang = parsedUrl.searchParams.get('lang') || 'zh';
       const promptMap = {
@@ -1470,15 +1478,30 @@ const server = http.createServer((req, res) => {
         ko: '이미지를 저장할 로컬 폴더를 선택하세요:'
       };
       const promptText = promptMap[lang] || promptMap.zh;
-      const script = `POSIX path of (choose folder with prompt "${promptText}")`;
-      const child = spawn('osascript', ['-e', script]);
+
+      let child;
+      if (process.platform === 'win32') {
+        const safePrompt = promptText.replace(/'/g, "''");
+        const psScript = [
+          '[Console]::OutputEncoding = [System.Text.Encoding]::UTF8',
+          'Add-Type -AssemblyName System.Windows.Forms',
+          '$dlg = New-Object System.Windows.Forms.FolderBrowserDialog',
+          `$dlg.Description = '${safePrompt}'`,
+          '$dlg.ShowNewFolderButton = $true',
+          'if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $dlg.SelectedPath }'
+        ].join('; ');
+        child = spawn('powershell', ['-NoProfile', '-STA', '-Command', psScript]);
+      } else {
+        const script = `POSIX path of (choose folder with prompt "${promptText}")`;
+        child = spawn('osascript', ['-e', script]);
+      }
 
       let output = '';
       child.stdout.on('data', d => { output += d; });
 
       child.on('close', code => {
-        if (code === 0) {
-          const selectedDir = output.trim().replace(/\/$/, '');
+        const selectedDir = output.trim().replace(/[\\/]+$/, '');
+        if (code === 0 && selectedDir) {
           res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8' });
           res.end(JSON.stringify({ success: true, dir: selectedDir }));
         } else {
